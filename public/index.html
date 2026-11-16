@@ -77,25 +77,28 @@ nav button[aria-current="true"]{color:var(--ink);background:var(--line)}
 .rc .rrow span{color:#A79F86}.rc .rrow b{font-weight:700;color:#fff;text-align:right}
 .rc .st{display:inline-block;padding:2px 10px;border:1px solid #C9A227;border-radius:99px;color:#E9CE7A;font-size:12px;font-weight:700;letter-spacing:.06em}
 .rc .fine{margin-top:14px;font-size:11px;color:#8E876F;text-align:center;position:relative;z-index:1}
-.bcard{background:linear-gradient(135deg,#15BE6E,#0A8A4C);color:#fff;border-radius:24px;padding:20px;position:relative;overflow:hidden}
-.bcard small{opacity:.85;font-size:14px}
-.bcard .nm{display:block;font-weight:700;font-size:12px;letter-spacing:.05em;opacity:.85;margin-bottom:8px}
-.bcard .big{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:#fff}
+.bcard{background:var(--brand);color:var(--onbrand);border-radius:24px;padding:20px;position:relative;overflow:hidden}
+.bcard small{opacity:.8;font-size:14px}
+.bcard .nm{display:block;font-weight:700;font-size:12px;letter-spacing:.05em;opacity:.8;margin-bottom:8px}
+.bcard .big{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--onbrand)}
 .bcard .rowb{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
-.bcard .hist{background:none;border:0;color:#fff;opacity:.92;font:600 14px "DM Sans",sans-serif;cursor:pointer;padding:6px 0}
-.bcard .addm{background:#fff;color:#0A8A4C;border:0;border-radius:99px;padding:9px 16px;font:700 14px "DM Sans",sans-serif;cursor:pointer}
+.bcard .hist{background:none;border:0;color:var(--onbrand);opacity:.9;font:600 14px "DM Sans",sans-serif;cursor:pointer;padding:6px 0}
+.bcard .addm{background:var(--onbrand);color:var(--brand);border:0;border-radius:99px;padding:9px 16px;font:700 14px "DM Sans",sans-serif;cursor:pointer}
 .strip{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:12px;font:500 14px "DM Sans",sans-serif;cursor:pointer;width:100%;text-align:left;color:var(--ink)}
 .strip .lft{display:flex;align-items:center;gap:9px;min-width:0}
 .strip .chev{color:var(--muted);font-weight:700}
 .panel2{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:12px 6px;margin-top:12px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .tile{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 2px;font:600 13px "DM Sans",sans-serif;color:var(--ink);cursor:pointer;border-radius:14px}
-.tile .ic{width:48px;height:48px;border-radius:16px;background:#E5F7EE;display:grid;place-items:center;font-size:23px}
-.promo{background:linear-gradient(120deg,#E9FBF1,#FFF6DE);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0 22px;color:#063}
-.promo h3{font:800 17px "Bricolage Grotesque",sans-serif;color:#0A3D22}
+.tile .ic{width:48px;height:48px;border-radius:16px;background:var(--line);display:grid;place-items:center;font-size:23px}
+.promo{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0 22px;color:var(--ink)}
+.promo h3{font:800 17px "Bricolage Grotesque",sans-serif;color:var(--ink)}
 .safe{display:flex;align-items:center;gap:12px;margin-top:12px}
-.safe .ic{width:44px;height:44px;border-radius:14px;background:#DFF5E7;display:grid;place-items:center;font-size:22px;flex:none}
-.safe .go2{margin-left:auto;background:#12B76A;color:#fff;border:0;border-radius:99px;padding:9px 22px;font:700 14px "DM Sans",sans-serif;cursor:pointer}
+.safe .ic{width:44px;height:44px;border-radius:14px;background:var(--line);display:grid;place-items:center;font-size:22px;flex:none}
+.safe .go2{margin-left:auto;background:var(--brand);color:var(--onbrand);border:0;border-radius:99px;padding:9px 22px;font:700 14px "DM Sans",sans-serif;cursor:pointer}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;color:var(--ink);font:500 15px "DM Sans",sans-serif;cursor:pointer}
+.prow span{color:var(--muted);flex:none}
+.prow b{font-weight:600;text-align:right}
 </style>
 </head>
 <body>
@@ -138,7 +141,8 @@ function resolve(){if(!sheet)return;sheet.holder="";sheet.fail="";clearTimeout(r
 function done(n,e){if(sheet!==s||s.bank!==b||s.acct!==a)return;s.looking=false;s.holder=n||"";s.fail=e||"";showHolder()}
 fetch("/api/resolve?account_number="+a+"&bank_code="+encodeURIComponent(codes[b])).then(function(r){return r.json()}).then(function(d){d.account_name?done(d.account_name):done("",d.error||"Couldn’t verify this account.")}).catch(function(){done("","Couldn’t reach the server. Try again.")})}
 var S=load(),view="home",sheet=null,lock=null;
-function load(){try{var r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return JSON.parse(JSON.stringify(def))}
+function defProf(){return {user:"chikaanselem",phone:"0815 390 5098",addr:"1 Suleiman Abdullahi Street, Agungi, Lekki, Lagos",dob:"13 Mar 1991"}}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);o.prof=o.prof||defProf();return o}}catch(e){}var c=JSON.parse(JSON.stringify(def));c.prof=defProf();return c}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function $(n){return "₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.className="on";setTimeout(function(){t.className=""},1800)}
@@ -151,13 +155,14 @@ function three(x){return (Math.floor(x/100)?ones[Math.floor(x/100)]+" Hundred"+(
 if(n===0)return "Zero";var out="",m=Math.floor(n/1000000),t=Math.floor(n%1000000/1000),r=n%1000;
 if(m)out+=three(m)+" Million";if(t)out+=(out?", ":"")+three(t)+" Thousand";if(r)out+=(out?", ":"")+three(r);return out}
 function renderLock(){var el=document.getElementById("lock");if(!lock){el.className="";el.innerHTML="";return}
-el.className="open";var titles={set1:"Create a passcode",set2:"Confirm your passcode",enter:"Enter passcode"};
-el.innerHTML='<div class="mark">C</div><h2>'+titles[lock.mode]+'</h2><p style="color:var(--muted);font-size:14px;text-align:center">'+(lock.mode==="enter"?"Unlock Chippers Cash":"Choose a 4-digit passcode to lock the app")+'</p><div class="dots">'+[0,1,2,3].map(function(i){return '<i class="'+(lock.pin.length>i?"on":"")+'"></i>'}).join("")+'</div><div class="err">'+(lock.err||"")+'</div><div class="pad">'+["1","2","3","4","5","6","7","8","9","","0","⌫"].map(function(k){return k?'<button data-lk="'+k+'">'+k+'</button>':'<span></span>'}).join("")+'</div>'+(lock.mode==="enter"?'<button class="link" data-lreset="1">Forgot passcode? Reset app</button>':"")}
+el.className="open";var titles={set1:"Create a passcode",set2:"Confirm your passcode",enter:"Enter passcode",chg:"Change passcode"};
+el.innerHTML='<div class="mark">C</div><h2>'+titles[lock.mode]+'</h2><p style="color:var(--muted);font-size:14px;text-align:center">'+(lock.mode==="enter"?"Unlock Chippers Cash":lock.mode==="chg"?"Enter your current passcode":"Choose a 4-digit passcode to lock the app")+'</p><div class="dots">'+[0,1,2,3].map(function(i){return '<i class="'+(lock.pin.length>i?"on":"")+'"></i>'}).join("")+'</div><div class="err">'+(lock.err||"")+'</div><div class="pad">'+["1","2","3","4","5","6","7","8","9","","0","⌫"].map(function(k){return k?'<button data-lk="'+k+'">'+k+'</button>':'<span></span>'}).join("")+'</div>'+(lock.mode==="enter"?'<button class="link" data-lreset="1">Forgot passcode? Reset app</button>':"")}
 function lockKey(k){if(k==="⌫"){lock.pin=lock.pin.slice(0,-1);lock.err="";renderLock();return}
 if(lock.pin.length>=4)return;lock.pin+=k;lock.err="";if(lock.pin.length<4){renderLock();return}
 var p=lock.pin;
 if(lock.mode==="set1"){lock={mode:"set2",pin:"",first:p,err:""}}
 else if(lock.mode==="set2"){if(p===lock.first){try{localStorage.setItem(PINKEY,hashPin(p))}catch(e){}lock=null}else{lock={mode:"set1",pin:"",first:"",err:"Passcodes did not match. Start again."}}}
+else if(lock.mode==="chg"){var sv=null;try{sv=localStorage.getItem(PINKEY)}catch(e){}if(hashPin(p)===sv){lock={mode:"set1",pin:"",err:""}}else{lock.pin="";lock.err="Wrong passcode. Try again."}}
 else{var saved=null;try{saved=localStorage.getItem(PINKEY)}catch(e){}if(hashPin(p)===saved){lock=null}else{lock.pin="";lock.err="Wrong passcode. Try again."}}
 renderLock();render()}
 function doReset(){try{localStorage.removeItem(KEY);localStorage.removeItem(PINKEY)}catch(e){}S=load();lock=null;view="home";sheet=null;renderLock();render()}
@@ -174,7 +179,7 @@ tile("👤","To OPay",'data-s="send"')+tile("🏦","To Bank",'data-s="bank"')+ti
 tile("📱","Airtime",'data-svc="Airtime"')+tile("📶","Data",'data-svc="Data"')+tile("⚽","Betting",'data-svc="Betting"')+tile("📺","TV",'data-svc="TV"')+
 tile("🔒","Fixed",'data-v="jars"')+tile("💰","Loan Center",'data-s="loan"')+tile("📣","Invitation",'data-invite="1"')+tile("•••","More",'data-more="1"')+
 '</div></div>'+
-'<div class="promo"><h3>Save &amp; Earn More with 18% p.a.</h3><div class="safe"><div class="ic">🐷</div><div><b>SafeBox</b><div style="font-size:13px;color:#33644A">Your SafeBox now grows faster.</div></div><button class="go2" data-v="jars">Go</button></div></div>'+
+'<div class="promo"><h3>Save &amp; Earn More with 18% p.a.</h3><div class="safe"><div class="ic">🐷</div><div><b>SafeBox</b><div style="font-size:13px;color:var(--muted)">Your SafeBox now grows faster.</div></div><button class="go2" data-v="jars">Go</button></div></div>'+
 '<h2>Recent</h2>'+rows(S.tx.slice(0,5))+'<button class="link" data-v="activity">See all activity</button>'}
 function activity(){return '<header><h2 style="margin:0">Activity</h2></header>'+rows(S.tx)}
 function jars(){var tot=S.jars.reduce(function(a,j){return a+j.saved},0);
@@ -183,7 +188,11 @@ return '<div class="jar"><div class="top"><b>'+j.name+'</b><span style="color:va
 function rewards(){var off=[["Cashback Friday","Earn 1% back on bank transfers"],["SafeBox Boost","Save ₦50,000 to unlock 18% p.a."],["Invite & Earn","₦500 for every friend who joins"]];
 return '<header><h2 style="margin:0">Rewards</h2></header>'+off.map(function(o){return '<div class="row"><div class="dot">🎁</div><div class="t"><b>'+o[0]+'</b><span>'+o[1]+'</span></div></div>'}).join("")+'<p style="color:var(--muted);font-size:14px;margin-top:14px">Rewards launch fully with live accounts.</p>'}
 function cards(){return '<header><h2 style="margin:0">Cards</h2></header><div class="rc" style="margin-bottom:14px"><div class="brand">CHIPPERS CASH</div><h3 style="margin-top:18px;letter-spacing:.14em">•••• •••• •••• 4021</h3><div class="rrow"><span>Card holder</span><b>CHIKA ANSELEM ODOABUCHI</b></div><div class="rrow"><span>Expires</span><b>12/29</b></div></div><p style="color:var(--muted);font-size:14px">Virtual cards are coming soon. Physical cards can be requested here once accounts go live.</p>'}
-function me(){return '<header><h2 style="margin:0">Me</h2></header><div class="row"><div class="dot">CA</div><div class="t"><b>CHIKA ANSELEM ODOABUCHI</b><span>succexxfulliving@gmail.com</span></div></div><button class="strip" data-locknow="1"><span class="lft">🔒 <span>Lock app now</span></span><span class="chev">›</span></button><button class="strip" data-xreset="1"><span class="lft">↺ <span>Reset app &amp; passcode</span></span><span class="chev">›</span></button>'}
+function prow(l,v,f){return '<button class="prow" data-edit="'+f+'"><span>'+l+'</span><b>'+v+' ›</b></button>'}
+function me(){var p=S.prof;
+return '<header><h2 style="margin:0">Me</h2></header><div class="row"><div class="dot">CA</div><div class="t"><b>CHIKA ANSELEM ODOABUCHI</b><span>@'+p.user+' · succexxfulliving@gmail.com</span></div></div>'+
+prow("Username","@"+p.user,"user")+prow("Phone number",p.phone,"phone")+prow("Address",p.addr,"addr")+prow("Date of birth",p.dob,"dob")+
+'<button class="strip" data-chpass="1"><span class="lft">🔑 <span>Change passcode</span></span><span class="chev">›</span></button><button class="strip" data-locknow="1"><span class="lft">🔒 <span>Lock app now</span></span><span class="chev">›</span></button><button class="strip" data-xreset="1"><span class="lft">↺ <span>Reset app &amp; passcode</span></span><span class="chev">›</span></button>'}
 function nav(){var t=[["home","Home","🏠"],["rewards","Rewards","🎁"],["jars","Wealth","📈"],["cards","Cards","💳"],["me","Me","👤"]];
 return t.map(function(x){return '<button data-v="'+x[0]+'" aria-current="'+(view===x[0])+'"><span class="ni">'+x[2]+'</span>'+x[1]+'</button>'}).join("")}
 function render(){
@@ -194,6 +203,7 @@ function renderSheet(){var el=document.getElementById("sheet");
 if(!sheet){el.className="";el.innerHTML="";return}
 var s=sheet;
 if(s.type==="receipt"){var x=s.tx;el.className="open";el.innerHTML='<div class="panel"><div class="rc"><div class="brand">CHIPPERS CASH</div><h3>Transfer Receipt</h3><div class="amt2">'+$(-x.a)+'</div><div class="words">'+words(Math.round(-x.a))+' Naira Only</div><div class="rrow"><span>Recipient</span><b>'+x.n+'</b></div><div class="rrow"><span>Bank</span><b>'+x.bank+'</b></div><div class="rrow"><span>Account</span><b>••••••'+x.acct.slice(-4)+'</b></div><div class="rrow"><span>Date</span><b>'+new Date(x.ts).toLocaleString("en-NG",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})+'</b></div><div class="rrow"><span>Reference</span><b>'+x.ref+'</b></div><div class="rrow"><span>Status</span><b><span class="st">'+(x.st||"Completed")+'</span></b></div><div class="fine">Chippers Cash · CHIKA ANSELEM ODOABUCHI</div></div><button class="go" data-x="1" style="margin-top:14px">Done</button></div>';return}
+if(s.type==="edit"){el.className="open";el.innerHTML='<div class="panel" role="dialog" aria-label="'+s.label+'"><h2>'+s.label+'</h2><input id="ef" value="'+s.val.replace(/"/g,"&quot;")+'" aria-label="'+s.label+'"><button class="go" data-save="1">Save</button><button class="link" data-x="1">Cancel</button></div>';return}
 var title={bank:"Bank transfer",send:"To OPay",request:"Request money",add:"Add money",loan:"Loan",svc:s.svc}[s.type];
 var who=(s.type==="send"||s.type==="request")?'<div class="who" role="group" aria-label="Choose a person">'+people.map(function(p){return '<button data-p="'+p+'" aria-pressed="'+(s.who===p)+'">'+p+'</button>'}).join("")+'</div>':"";
 var bankf=s.type==="bank"?bankFields(s):"";
@@ -225,6 +235,9 @@ if(d.lk){lockKey(d.lk);return}
 if(d.locknow){lock={mode:"enter",pin:"",err:""};renderLock();return}
 if(d.lreset){if(confirm("Reset the app? This clears your passcode and all demo data."))doReset();return}
 if(d.xreset){if(confirm("Reset the app? This clears your passcode and all demo data."))doReset();return}
+if(d.chpass){lock={mode:"chg",pin:"",err:""};renderLock();return}
+if(d.edit){var lb={user:"Username",phone:"Phone number",addr:"Address",dob:"Date of birth"};sheet={type:"edit",field:d.edit,label:lb[d.edit],val:S.prof[d.edit]};render();return}
+if(d.save){var ef=document.getElementById("ef");if(ef&&sheet&&sheet.field){var nv=ef.value.trim();if(nv)S.prof[sheet.field]=nv;save()}sheet=null;render();toast("Saved");return}
 if(d.invite){toast("Invitation link copied");return}
 if(d.more){toast("More services coming soon");return}
 if(d.v){view=d.v}
