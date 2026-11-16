@@ -120,6 +120,9 @@ nav button[aria-current="true"]{color:var(--ink);background:var(--line)}
 .cc .sig{background:#eee;color:#000;font-style:italic;padding:7px 10px;border-radius:6px;font-size:13px}
 .cc .cfine{font-size:10.5px;color:#999;margin-top:12px}
 @media(prefers-reduced-motion:reduce){.cc{transition:none}}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--ink);animation:sp .8s linear infinite;margin:26px auto 6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
 .darkpage{margin:-20px -20px -96px;padding:20px 16px 112px;background:#000;color:#fff;min-height:calc(100% + 96px)}
 .dp-title{text-align:center;font-size:19px;margin-bottom:4px;color:#fff}
 .dsec{font:700 15px "DM Sans",sans-serif;margin:20px 0 10px;color:#fff}
@@ -265,6 +268,8 @@ function renderSheet(){var el=document.getElementById("sheet");
 if(!sheet){el.className="";el.innerHTML="";return}
 var s=sheet;
 if(s.type==="receipt"){var x=s.tx;el.className="open";el.innerHTML='<div class="panel"><div class="rc"><div class="brand">CHIPPERS CASH</div><h3>Transfer Receipt</h3><div class="amt2">'+$(-x.a)+'</div><div class="words">'+words(Math.round(-x.a))+' Naira Only</div><div class="rrow"><span>Recipient</span><b>'+x.n+'</b></div><div class="rrow"><span>Bank</span><b>'+x.bank+'</b></div><div class="rrow"><span>Account</span><b>••••••'+x.acct.slice(-4)+'</b></div><div class="rrow"><span>Date</span><b>'+new Date(x.ts).toLocaleString("en-NG",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})+'</b></div><div class="rrow"><span>Reference</span><b>'+x.ref+'</b></div><div class="rrow"><span>Status</span><b><span class="st">'+(x.st||"Completed")+'</span></b></div><div class="fine">Chippers Cash · CHIKA ANSELEM ODOABUCHI</div></div><button class="go" data-x="1" style="margin-top:14px">Done</button></div>';return}
+if(s.type==="processing"){el.className="open";el.innerHTML='<div class="panel" role="dialog" aria-label="Processing"><div class="spin"></div><h2 style="text-align:center">'+(s.stage===1?"Processing":"Sending transfer")+'</h2><p style="text-align:center;color:var(--muted);font-size:14px">'+(s.stage===1?"Verifying recipient details…":"Please wait — do not close this page…")+'</p></div>';return}
+if(s.type==="confirm"){var cp=s.pend;el.className="open";el.innerHTML='<div class="panel" role="dialog" aria-label="Confirm transfer"><h2>Confirm transfer</h2><p style="color:var(--muted);font-size:14px">Confirm if all correct</p><div class="disp">'+$(cp.amt)+'</div><div class="row"><div class="t"><b>Recipient</b></div><div class="amt">'+cp.n+'</div></div><div class="row"><div class="t"><b>Bank</b></div><div class="amt">'+cp.bank+'</div></div><div class="row"><div class="t"><b>Account</b></div><div class="amt">••••••'+cp.acct.slice(-4)+'</div></div><button class="go" data-cf="1" style="margin-top:16px">Confirm</button><button class="link" data-x="1">Cancel</button></div>';return}
 if(s.type==="info"){el.className="open";el.innerHTML='<div class="panel" role="dialog" aria-label="'+s.title+'"><h2>'+s.title+'</h2><p style="font-size:15px;line-height:1.55">'+s.body+'</p><button class="go" data-x="1" style="margin-top:16px">Done</button></div>';return}
 if(s.type==="edit"){el.className="open";el.innerHTML='<div class="panel" role="dialog" aria-label="'+s.label+'"><h2>'+s.label+'</h2><input id="ef" value="'+s.val.replace(/"/g,"&quot;")+'" aria-label="'+s.label+'"><button class="go" data-save="1">Save</button><button class="link" data-x="1">Cancel</button></div>';return}
 var title={bank:"Bank transfer",send:"Send money",request:"Request money",add:"Add money",loan:"Loan",svc:s.svc}[s.type];
@@ -283,13 +288,17 @@ if(s.type==="bank"){if(!s.bank){s.err="Choose a bank or fintech.";return}if(!/^\
 if(s.type==="svc"&&!(s.ph||"").trim()){s.err="Enter the "+(s.phLabel||"phone number").toLowerCase()+".";return}
 if(!(v>0)){s.err="Enter an amount first.";return}
 if((s.type==="send"||s.type==="request")&&!s.who){s.err="Choose who this is for.";return}
-if(s.type==="bank"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;var tx={n:s.holder,d:s.bank+" ••••"+s.acct.slice(-4),a:-v,t:"Today",st:"Successful",ref:"SXF"+Date.now().toString().slice(-10),ts:Date.now(),bank:s.bank,acct:s.acct};S.tx.unshift(tx);s.doneTx=tx}
+if(s.type==="bank"){if(v>S.bal){s.err="That’s more than your balance.";return}var pend={n:s.holder,bank:s.bank,acct:s.acct,amt:v};sheet={type:"processing",stage:1,pend:pend};render();setTimeout(function(){if(sheet&&sheet.type==="processing"&&sheet.stage===1&&sheet.pend===pend){sheet={type:"confirm",pend:pend};render()}},1400);return}
 else if(s.type==="send"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;S.tx.unshift({n:s.who,d:"Sent",a:-v,t:"Today"});toast("Sent "+$(v)+" to "+s.who)}
 else if(s.type==="request"){S.tx.unshift({n:s.who,d:"Request paid",a:v,t:"Today"});toast("Requested "+$(v)+" from "+s.who)}
 else if(s.type==="add"){S.bal+=v;S.tx.unshift({n:"Bank",d:"Added money",a:v,t:"Today"});toast("Added "+$(v))}
 else if(s.type==="loan"){S.bal+=v;S.tx.unshift({n:"Loan",d:"Loan received",a:v,t:"Today"});toast("Loan of "+$(v)+" added to your balance")}
 else if(s.type==="svc"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;S.tx.unshift({n:s.svc,d:s.ph,a:-v,t:"Today"});toast(s.svc+" successful — "+$(v))}
 save();sheet=s.doneTx?{type:"receipt",tx:s.doneTx}:null}
+function confirmTransfer(){var p=sheet.pend;sheet={type:"processing",stage:2,pend:p};render();
+setTimeout(function(){if(!sheet||sheet.type!=="processing"||sheet.stage!==2||sheet.pend!==p)return;
+if(p.amt>S.bal){sheet=null;render();toast("Insufficient balance");return}
+S.bal-=p.amt;var tx={n:p.n,d:p.bank+" ••••"+p.acct.slice(-4),a:-p.amt,t:"Today",st:"Successful",ref:"SXF"+Date.now().toString().slice(-10),ts:Date.now(),bank:p.bank,acct:p.acct};S.tx.unshift(tx);save();sheet={type:"receipt",tx:tx};render()},1600)}
 var appEl=document.getElementById("app");
 appEl.addEventListener("change",function(e){if(e.target.id==="bk"&&sheet){sheet.bank=e.target.value;resolve()}});
 appEl.addEventListener("input",function(e){if(e.target.id==="ac"&&sheet){e.target.value=e.target.value.replace(/\D/g,"");sheet.acct=e.target.value;resolve()}if(e.target.id==="rn"&&sheet){sheet.holder=e.target.value.trim()}if(e.target.id==="ph"&&sheet){sheet.ph=e.target.value}});
@@ -301,6 +310,7 @@ if(d.xreset){if(confirm("Reset the app? This clears your passcode and all demo d
 if(d.eye){S.hide=!S.hide;save();render();return}
 if(d.flip){cardFlip=!cardFlip;render();return}
 if(d.freeze){S.frozen=!S.frozen;save();render();toast(S.frozen?"Card frozen":"Card unfrozen");return}
+if(d.cf){confirmTransfer();return}
 if(d.chpass){lock={mode:"chg",pin:"",err:""};renderLock();return}
 if(d.edit){var lb={user:"Username",phone:"Phone number",addr:"Address",dob:"Date of birth"};sheet={type:"edit",field:d.edit,label:lb[d.edit],val:S.prof[d.edit]};render();return}
 if(d.save){var ef=document.getElementById("ef");if(ef&&sheet&&sheet.field){var nv=ef.value.trim();if(nv)S.prof[sheet.field]=nv;save()}sheet=null;render();toast("Saved");return}
