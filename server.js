@@ -50,6 +50,19 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return res.end(fs.readFileSync(path.join(__dirname, "public", "index.html")));
     }
+
+    // PWA assets (installable Android/iOS web app)
+    const assets = {
+      "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json"],
+      "/sw.js": ["sw.js", "text/javascript"],
+      "/icon-192.png": ["icon-192.png", "image/png"],
+      "/icon-512.png": ["icon-512.png", "image/png"],
+    };
+    if (assets[u.pathname]) {
+      const [file, type] = assets[u.pathname];
+      res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-cache" });
+      return res.end(fs.readFileSync(path.join(__dirname, "public", file)));
+    }
     send(res, 404, { error: "Not found" });
   } catch (e) {
     console.error(e);
