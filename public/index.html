@@ -112,7 +112,11 @@ nav button[aria-current="true"]{color:var(--ink);background:var(--line)}
 <script>
 var KEY="succexxfull-v1";
 var people=["Amara","Tunde","Ngozi","Emeka","Bisi"];
-var def={bal:1284650.5,tx:[
+var def={bal:984650.5,tx:[
+{n:"Landlord",d:"Rent payment",a:-120000,t:"Today"},
+{n:"AutoHub Motors",d:"Car servicing",a:-80000,t:"Today"},
+{n:"Family Support",d:"Sent to family",a:-65000,t:"Today"},
+{n:"Studio Session",d:"Music production",a:-35000,t:"Today"},
 {n:"OPay",d:"Transfer to ••••4821",a:-45000,t:"Today"},
 {n:"Amara",d:"Lunch split",a:-12500,t:"Today"},
 {n:"Payroll",d:"Salary",a:850000,t:"Yesterday"},
@@ -142,7 +146,11 @@ function done(n,e){if(sheet!==s||s.bank!==b||s.acct!==a)return;s.looking=false;s
 fetch("/api/resolve?account_number="+a+"&bank_code="+encodeURIComponent(codes[b])).then(function(r){return r.json()}).then(function(d){d.account_name?done(d.account_name):done("",d.error||"Couldn’t verify this account.")}).catch(function(){done("","Couldn’t reach the server. Try again.")})}
 var S=load(),view="home",sheet=null,lock=null;
 function defProf(){return {user:"chikaanselem",phone:"0815 390 5098",addr:"1 Suleiman Abdullahi Street, Agungi, Lekki, Lagos",dob:"13 Mar 1991"}}
-function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);o.prof=o.prof||defProf();return o}}catch(e){}var c=JSON.parse(JSON.stringify(def));c.prof=defProf();return c}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);o.prof=o.prof||defProf();
+if(!o.mig2){o.mig2=1;o.tx.forEach(function(x){if(x.st==="Pending")x.st="Successful"});
+var D=[["Landlord","Rent payment",120000],["AutoHub Motors","Car servicing",80000],["Family Support","Sent to family",65000],["Studio Session","Music production",35000]];
+for(var i=D.length-1;i>=0;i--)o.tx.unshift({n:D[i][0],d:D[i][1],a:-D[i][2],t:"Today"});o.bal-=300000;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+return o}}catch(e){}var c=JSON.parse(JSON.stringify(def));c.prof=defProf();c.mig2=1;return c}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function $(n){return "₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.className="on";setTimeout(function(){t.className=""},1800)}
@@ -220,7 +228,7 @@ if(s.type==="bank"){if(!s.bank){s.err="Choose a bank or fintech.";return}if(!/^\
 if(s.type==="svc"&&!(s.ph||"").trim()){s.err="Enter the "+(s.phLabel||"phone number").toLowerCase()+".";return}
 if(!(v>0)){s.err="Enter an amount first.";return}
 if((s.type==="send"||s.type==="request")&&!s.who){s.err="Choose who this is for.";return}
-if(s.type==="bank"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;var tx={n:s.holder,d:s.bank+" ••••"+s.acct.slice(-4),a:-v,t:"Today",st:"Pending",ref:"SXF"+Date.now().toString().slice(-10),ts:Date.now(),bank:s.bank,acct:s.acct};S.tx.unshift(tx);s.doneTx=tx}
+if(s.type==="bank"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;var tx={n:s.holder,d:s.bank+" ••••"+s.acct.slice(-4),a:-v,t:"Today",st:"Successful",ref:"SXF"+Date.now().toString().slice(-10),ts:Date.now(),bank:s.bank,acct:s.acct};S.tx.unshift(tx);s.doneTx=tx}
 else if(s.type==="send"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;S.tx.unshift({n:s.who,d:"Sent",a:-v,t:"Today"});toast("Sent "+$(v)+" to "+s.who)}
 else if(s.type==="request"){S.tx.unshift({n:s.who,d:"Request paid",a:v,t:"Today"});toast("Requested "+$(v)+" from "+s.who)}
 else if(s.type==="add"){S.bal+=v;S.tx.unshift({n:"Bank",d:"Added money",a:v,t:"Today"});toast("Added "+$(v))}
