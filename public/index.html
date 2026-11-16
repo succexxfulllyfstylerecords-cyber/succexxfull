@@ -298,7 +298,7 @@ save();sheet=s.doneTx?{type:"receipt",tx:s.doneTx}:null}
 function confirmTransfer(){var p=sheet.pend;sheet={type:"processing",stage:2,pend:p};render();
 setTimeout(function(){if(!sheet||sheet.type!=="processing"||sheet.stage!==2||sheet.pend!==p)return;
 if(p.amt>S.bal){sheet=null;render();toast("Insufficient balance");return}
-S.bal-=p.amt;var tx={n:p.n,d:p.bank+" ••••"+p.acct.slice(-4),a:-p.amt,t:"Today",st:"Successful",ref:"SXF"+Date.now().toString().slice(-10),ts:Date.now(),bank:p.bank,acct:p.acct};S.tx.unshift(tx);save();sheet={type:"receipt",tx:tx};render()},1600)}
+S.bal-=p.amt;var tx={n:p.n,d:p.bank+" ••••"+p.acct.slice(-4),a:-p.amt,t:"Today",st:"Pending",ref:"SXF"+Date.now().toString().slice(-10),ts:Date.now(),bank:p.bank,acct:p.acct};S.tx.unshift(tx);save();sheet={type:"receipt",tx:tx};render()},1600)}
 var appEl=document.getElementById("app");
 appEl.addEventListener("change",function(e){if(e.target.id==="bk"&&sheet){sheet.bank=e.target.value;resolve()}});
 appEl.addEventListener("input",function(e){if(e.target.id==="ac"&&sheet){e.target.value=e.target.value.replace(/\D/g,"");sheet.acct=e.target.value;resolve()}if(e.target.id==="rn"&&sheet){sheet.holder=e.target.value.trim()}if(e.target.id==="ph"&&sheet){sheet.ph=e.target.value}});
