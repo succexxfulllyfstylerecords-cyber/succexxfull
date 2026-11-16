@@ -220,7 +220,7 @@ return '<header><div class="logo"><i>C</i>Chippers Cash</div><span><button class
 (l?'<button class="strip" data-v="activity"><span class="lft">🕘 <span><b>'+l.n+'</b> · '+(l.a>0?"+":"−")+$(Math.abs(l.a))+'</span></span><span class="chev">Transactions ›</span></button>':"")+
 '<button class="strip" data-v="jars"><span class="lft">🏪 <span>Business Service - Today\'s Sales: <b>₦0.00</b></span></span><span class="chev">›</span></button>'+
 '<div class="panel2"><div class="tiles">'+
-tile("👤","To OPay",'data-s="send"')+tile("🏦","To Bank",'data-s="bank"')+tile("🐷","Save",'data-v="jars"')+tile("💵","Loan",'data-s="loan"')+
+tile("🏦","To Bank",'data-s="bank"')+tile("🐷","Save",'data-v="jars"')+tile("💵","Loan",'data-s="loan"')+tile("📥","Request",'data-s="request"')+
 '</div></div>'+
 '<div class="panel2"><div class="tiles">'+
 tile("📱","Airtime",'data-svc="Airtime"')+tile("📶","Data",'data-svc="Data"')+tile("⚽","Betting",'data-svc="Betting"')+tile("📺","TV",'data-svc="TV"')+
@@ -267,7 +267,7 @@ var s=sheet;
 if(s.type==="receipt"){var x=s.tx;el.className="open";el.innerHTML='<div class="panel"><div class="rc"><div class="brand">CHIPPERS CASH</div><h3>Transfer Receipt</h3><div class="amt2">'+$(-x.a)+'</div><div class="words">'+words(Math.round(-x.a))+' Naira Only</div><div class="rrow"><span>Recipient</span><b>'+x.n+'</b></div><div class="rrow"><span>Bank</span><b>'+x.bank+'</b></div><div class="rrow"><span>Account</span><b>••••••'+x.acct.slice(-4)+'</b></div><div class="rrow"><span>Date</span><b>'+new Date(x.ts).toLocaleString("en-NG",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})+'</b></div><div class="rrow"><span>Reference</span><b>'+x.ref+'</b></div><div class="rrow"><span>Status</span><b><span class="st">'+(x.st||"Completed")+'</span></b></div><div class="fine">Chippers Cash · CHIKA ANSELEM ODOABUCHI</div></div><button class="go" data-x="1" style="margin-top:14px">Done</button></div>';return}
 if(s.type==="info"){el.className="open";el.innerHTML='<div class="panel" role="dialog" aria-label="'+s.title+'"><h2>'+s.title+'</h2><p style="font-size:15px;line-height:1.55">'+s.body+'</p><button class="go" data-x="1" style="margin-top:16px">Done</button></div>';return}
 if(s.type==="edit"){el.className="open";el.innerHTML='<div class="panel" role="dialog" aria-label="'+s.label+'"><h2>'+s.label+'</h2><input id="ef" value="'+s.val.replace(/"/g,"&quot;")+'" aria-label="'+s.label+'"><button class="go" data-save="1">Save</button><button class="link" data-x="1">Cancel</button></div>';return}
-var title={bank:"Bank transfer",send:"To OPay",request:"Request money",add:"Add money",loan:"Loan",svc:s.svc}[s.type];
+var title={bank:"Bank transfer",send:"Send money",request:"Request money",add:"Add money",loan:"Loan",svc:s.svc}[s.type];
 var who=(s.type==="send"||s.type==="request")?'<div class="who" role="group" aria-label="Choose a person">'+people.map(function(p){return '<button data-p="'+p+'" aria-pressed="'+(s.who===p)+'">'+p+'</button>'}).join("")+'</div>':"";
 var bankf=s.type==="bank"?bankFields(s):"";
 var svcf=s.type==="svc"?'<input id="ph" autocomplete="off" aria-label="'+s.phLabel+'" placeholder="'+s.phLabel+'" value="'+(s.ph||"")+'">':"";
