@@ -120,6 +120,12 @@ nav button[aria-current="true"]{color:var(--ink);background:var(--line)}
 .cc .sig{background:#eee;color:#000;font-style:italic;padding:7px 10px;border-radius:6px;font-size:13px}
 .cc .cfine{font-size:10.5px;color:#999;margin-top:12px}
 @media(prefers-reduced-motion:reduce){.cc{transition:none}}
+.darkpage{margin:-20px -20px -96px;padding:20px 16px 112px;background:#0A1730;color:#fff;min-height:calc(100% + 96px)}
+.dp-title{text-align:center;font-size:19px;margin-bottom:4px;color:#fff}
+.dsec{font:700 15px "DM Sans",sans-serif;margin:20px 0 10px;color:#fff}
+.dtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.dtile{background:#182747;border:0;border-radius:14px;padding:14px 4px 11px;display:flex;flex-direction:column;align-items:center;gap:8px;font:600 12.5px "DM Sans",sans-serif;color:#fff;cursor:pointer}
+.dtile .dic{font-size:21px;line-height:1}
 </style>
 </head>
 <body>
@@ -218,7 +224,7 @@ tile("👤","To OPay",'data-s="send"')+tile("🏦","To Bank",'data-s="bank"')+ti
 '</div></div>'+
 '<div class="panel2"><div class="tiles">'+
 tile("📱","Airtime",'data-svc="Airtime"')+tile("📶","Data",'data-svc="Data"')+tile("⚽","Betting",'data-svc="Betting"')+tile("📺","TV",'data-svc="TV"')+
-tile("🔒","Fixed",'data-v="jars"')+tile("💰","Loan Center",'data-s="loan"')+tile("📣","Invitation",'data-invite="1"')+tile("•••","More",'data-more="1"')+
+tile("🔒","Fixed",'data-v="jars"')+tile("💰","Loan Center",'data-s="loan"')+tile("📣","Invitation",'data-invite="1"')+tile("•••","More",'data-v="services"')+
 '</div></div>'+
 '<div class="promo"><h3>Save &amp; Earn More with 18% p.a.</h3><div class="safe"><div class="ic">🐷</div><div><b>SafeBox</b><div style="font-size:13px;color:var(--muted)">Your SafeBox now grows faster.</div></div><button class="go2" data-v="jars">Go</button></div></div>'+
 '<h2>Recent</h2>'+rows(S.tx.slice(0,5))+'<button class="link" data-v="activity">See all activity</button>'}
@@ -240,16 +246,26 @@ function me(){var p=S.prof;
 return '<header><h2 style="margin:0">Me</h2></header><div class="row"><div class="dot">CA</div><div class="t"><b>CHIKA ANSELEM ODOABUCHI</b><span>@'+p.user+' · succexxfulliving@gmail.com</span></div></div>'+
 prow("Username","@"+p.user,"user")+prow("Phone number",p.phone,"phone")+prow("Address",p.addr,"addr")+prow("Date of birth",p.dob,"dob")+
 '<button class="strip" data-chpass="1"><span class="lft">🔑 <span>Change passcode</span></span><span class="chev">›</span></button><button class="strip" data-locknow="1"><span class="lft">🔒 <span>Lock app now</span></span><span class="chev">›</span></button><button class="strip" data-xreset="1"><span class="lft">↺ <span>Reset app &amp; passcode</span></span><span class="chev">›</span></button>'}
-function nav(){var t=[["home","Home","🏠"],["rewards","Rewards","🎁"],["jars","Wealth","📈"],["cards","Cards","💳"],["me","Me","👤"]];
+var infoDefs={"Businesses":{t:"Businesses",b:"SUCCESSFUL LIFESTYLE RECORDS LIMITED<br>RC 9763756 · Music production<br>1 Suleiman Abdullahi Street, Agungi, Lekki, Lagos"},"Star level":{t:"Star level",b:"You are on the <b>Gold</b> star level. Keep transacting to unlock Platinum rewards and lower fees."},"CAC":{t:"CAC",b:"Corporate Affairs Commission registration verified.<br>RC Number: 9763756 · Incorporated 11 Aug 2026."},"USSD":{t:"USSD banking",b:"No internet? Dial <b>*512#</b> to check your balance, transfer and buy airtime from any phone."}};
+function dtile(ic,label,attrs){return '<button class="dtile" '+attrs+'><span class="dic">'+ic+'</span>'+label+'</button>'}
+function dsec(title,tiles){return (title?'<div class="dsec">'+title+'</div>':"")+'<div class="dtiles">'+tiles.join("")+'</div>'}
+function services(){return '<div class="darkpage"><h2 class="dp-title">All services</h2>'+
+dsec("",[dtile("🔀","Transfer",'data-s="bank"'),dtile("✅","Approvals",'data-v="activity"'),dtile("💳","Card",'data-v="cards"'),dtile("📶","Network",'data-svc="Network"'),dtile("🧾","POS",'data-svc="POS"'),dtile("🔄","Recurring",'data-v="jars"'),dtile("#️⃣","USSD",'data-info="USSD"')])+
+dsec("Business management",[dtile("📊","Summaries",'data-v="activity"'),dtile("🏪","Businesses",'data-info="Businesses"'),dtile("⭐","Star level",'data-info="Star level"'),dtile("👥","Users",'data-v="me"'),dtile("🏅","CAC",'data-info="CAC"')])+
+dsec("Bills and recharges",[dtile("📞","Airtime",'data-svc="Airtime"'),dtile("📱","Data",'data-svc="Data"'),dtile("📖","Education",'data-svc="Education"'),dtile("⚡","Electricity",'data-svc="Electricity"'),dtile("🏛️","Government",'data-svc="Government"'),dtile("📺","TV",'data-svc="TV"'),dtile("🎯","Association",'data-svc="Association"'),dtile("✨","Religion",'data-svc="Religion"'),dtile("🏢","Taxes",'data-svc="Taxes"')])+
+dsec("Lifestyle",[dtile("⚽","Betting",'data-svc="Betting"'),dtile("🎮","Gaming",'data-svc="Gaming"'),dtile("🎁","Gift Cards",'data-svc="Gift Cards"'),dtile("➕","More",'data-more="1"')])+
+'</div>'}
+function nav(){var t=[["home","Home","🏠"],["cards","Cards","💳"],["services","Services","▦"],["rewards","Rewards","🎁"],["me","Me","👤"]];
 return t.map(function(x){return '<button data-v="'+x[0]+'" aria-current="'+(view===x[0])+'"><span class="ni">'+x[2]+'</span>'+x[1]+'</button>'}).join("")}
 function render(){
-document.getElementById("main").innerHTML=view==="home"?home():view==="activity"?activity():view==="jars"?jars():view==="rewards"?rewards():view==="cards"?cards():me();
+document.getElementById("main").innerHTML=view==="home"?home():view==="activity"?activity():view==="jars"?jars():view==="rewards"?rewards():view==="services"?services():view==="cards"?cards():me();
 document.getElementById("nav").innerHTML=nav();renderSheet()}
-var svcDefs={"Airtime":{ph:"Phone number"},"Data":{ph:"Phone number"},"Betting":{ph:"Betting wallet ID"},"TV":{ph:"Smartcard number"}};
+var svcDefs={"Airtime":{ph:"Phone number"},"Data":{ph:"Phone number"},"Betting":{ph:"Betting wallet ID"},"TV":{ph:"Smartcard number"},"Network":{ph:"Phone number"},"POS":{ph:"Terminal ID"},"Education":{ph:"Student or exam ID"},"Electricity":{ph:"Meter number"},"Government":{ph:"Reference number"},"Association":{ph:"Member ID"},"Religion":{ph:"Reference number"},"Taxes":{ph:"Tax reference"},"Gaming":{ph:"Game ID"},"Gift Cards":{ph:"Recipient email"}};
 function renderSheet(){var el=document.getElementById("sheet");
 if(!sheet){el.className="";el.innerHTML="";return}
 var s=sheet;
 if(s.type==="receipt"){var x=s.tx;el.className="open";el.innerHTML='<div class="panel"><div class="rc"><div class="brand">CHIPPERS CASH</div><h3>Transfer Receipt</h3><div class="amt2">'+$(-x.a)+'</div><div class="words">'+words(Math.round(-x.a))+' Naira Only</div><div class="rrow"><span>Recipient</span><b>'+x.n+'</b></div><div class="rrow"><span>Bank</span><b>'+x.bank+'</b></div><div class="rrow"><span>Account</span><b>••••••'+x.acct.slice(-4)+'</b></div><div class="rrow"><span>Date</span><b>'+new Date(x.ts).toLocaleString("en-NG",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})+'</b></div><div class="rrow"><span>Reference</span><b>'+x.ref+'</b></div><div class="rrow"><span>Status</span><b><span class="st">'+(x.st||"Completed")+'</span></b></div><div class="fine">Chippers Cash · CHIKA ANSELEM ODOABUCHI</div></div><button class="go" data-x="1" style="margin-top:14px">Done</button></div>';return}
+if(s.type==="info"){el.className="open";el.innerHTML='<div class="panel" role="dialog" aria-label="'+s.title+'"><h2>'+s.title+'</h2><p style="font-size:15px;line-height:1.55">'+s.body+'</p><button class="go" data-x="1" style="margin-top:16px">Done</button></div>';return}
 if(s.type==="edit"){el.className="open";el.innerHTML='<div class="panel" role="dialog" aria-label="'+s.label+'"><h2>'+s.label+'</h2><input id="ef" value="'+s.val.replace(/"/g,"&quot;")+'" aria-label="'+s.label+'"><button class="go" data-save="1">Save</button><button class="link" data-x="1">Cancel</button></div>';return}
 var title={bank:"Bank transfer",send:"To OPay",request:"Request money",add:"Add money",loan:"Loan",svc:s.svc}[s.type];
 var who=(s.type==="send"||s.type==="request")?'<div class="who" role="group" aria-label="Choose a person">'+people.map(function(p){return '<button data-p="'+p+'" aria-pressed="'+(s.who===p)+'">'+p+'</button>'}).join("")+'</div>':"";
@@ -288,6 +304,7 @@ if(d.freeze){S.frozen=!S.frozen;save();render();toast(S.frozen?"Card frozen":"Ca
 if(d.chpass){lock={mode:"chg",pin:"",err:""};renderLock();return}
 if(d.edit){var lb={user:"Username",phone:"Phone number",addr:"Address",dob:"Date of birth"};sheet={type:"edit",field:d.edit,label:lb[d.edit],val:S.prof[d.edit]};render();return}
 if(d.save){var ef=document.getElementById("ef");if(ef&&sheet&&sheet.field){var nv=ef.value.trim();if(nv)S.prof[sheet.field]=nv;save()}sheet=null;render();toast("Saved");return}
+if(d.info){var inf=infoDefs[d.info];if(inf){sheet={type:"info",title:inf.t,body:inf.b};render()}return}
 if(d.invite){toast("Invitation link copied");return}
 if(d.more){toast("More services coming soon");return}
 if(d.v){view=d.v}
