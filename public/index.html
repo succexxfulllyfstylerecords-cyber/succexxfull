@@ -67,6 +67,24 @@ nav button[aria-current="true"]{color:var(--ink);background:var(--line)}
 .panel{max-height:94%;overflow-y:auto}
 .holder{min-height:22px;margin:-2px 0 8px;font-size:14px;color:var(--muted)}.holder b{color:var(--ink);letter-spacing:.02em}
 .pill{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--line);font-size:12px;font-weight:700;vertical-align:1px}
+#lock{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:5}
+#lock.open{display:flex}
+#lock .mark{width:64px;height:64px;border-radius:50%;background:var(--brand);color:var(--onbrand);display:grid;place-items:center;font:800 30px "Bricolage Grotesque",sans-serif;margin-bottom:14px}
+#lock h2{margin-bottom:4px}
+.dots{display:flex;gap:14px;margin:16px 0 4px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);display:block}
+.dots i.on{background:var(--ink)}
+#lock .pad{width:100%;max-width:300px}
+.rc{background:#0B1026;color:#F5EFE0;border-radius:22px;padding:26px 22px;position:relative;overflow:hidden}
+.rc::after{content:"S";position:absolute;right:-14px;bottom:-42px;font:800 150px "Bricolage Grotesque",sans-serif;color:rgba(201,162,39,.13)}
+.rc .brand{font:800 15px "Bricolage Grotesque",sans-serif;letter-spacing:.14em;color:#C9A227}
+.rc h3{font:800 25px "Bricolage Grotesque",sans-serif;margin:2px 0 14px;color:#fff}
+.rc .amt2{font:800 34px "Bricolage Grotesque",sans-serif;color:#fff;letter-spacing:-.02em}
+.rc .words{font-size:12.5px;color:#CFC7A8;font-style:italic;margin:2px 0 12px}
+.rc .rrow{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid rgba(245,239,224,.16);font-size:14px;position:relative;z-index:1}
+.rc .rrow span{color:#A79F86}.rc .rrow b{font-weight:700;color:#fff;text-align:right}
+.rc .st{display:inline-block;padding:2px 10px;border:1px solid #C9A227;border-radius:99px;color:#E9CE7A;font-size:12px;font-weight:700;letter-spacing:.06em}
+.rc .fine{margin-top:14px;font-size:11px;color:#8E876F;text-align:center;position:relative;z-index:1}
 .panel select,.panel input{width:100%;margin:0 0 10px;padding:13px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:500 16px "DM Sans",sans-serif}
 </style>
 </head>
@@ -75,6 +93,7 @@ nav button[aria-current="true"]{color:var(--ink);background:var(--line)}
   <main id="main"></main>
   <nav id="nav"></nav>
   <div id="sheet"></div>
+  <div id="lock"></div>
   <div id="toast" role="status"></div>
 </div>
 <script>
@@ -108,14 +127,31 @@ fetch("/api/banks").then(function(r){return r.json()}).then(function(l){if(!Arra
 function resolve(){if(!sheet)return;sheet.holder="";sheet.fail="";clearTimeout(rt);var rn=document.getElementById("rn");if(rn)rn.value="";var ok=sheet.bank&&/^\d{10}$/.test(sheet.acct||"");sheet.looking=!!ok&&!!codes[sheet.bank];showHolder();if(!ok||!codes[sheet.bank])return;var s=sheet,b=s.bank,a=s.acct;
 function done(n,e){if(sheet!==s||s.bank!==b||s.acct!==a)return;s.looking=false;s.holder=n||"";s.fail=e||"";showHolder()}
 fetch("/api/resolve?account_number="+a+"&bank_code="+encodeURIComponent(codes[b])).then(function(r){return r.json()}).then(function(d){d.account_name?done(d.account_name):done("",d.error||"Couldn’t verify this account.")}).catch(function(){done("","Couldn’t reach the server. Try again.")})}
-var S=load(),view="home",sheet=null;
+var S=load(),view="home",sheet=null,lock=null;
 function load(){try{var r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return JSON.parse(JSON.stringify(def))}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function $(n){return "₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.className="on";setTimeout(function(){t.className=""},1800)}
-function rows(list){return list.map(function(x){return '<div class="row"><div class="dot">'+x.n[0]+'</div><div class="t"><b>'+x.n+'</b><span>'+x.d+' · '+x.t+'</span>'+(x.st?'<span class="pill">'+x.st+'</span>':'')+'</div><div class="amt '+(x.a>0?"pos":"neg")+'">'+(x.a>0?"+":"−")+$(Math.abs(x.a))+'</div></div>'}).join("")}
+function rows(list){return list.map(function(x,i){return '<div class="row"'+(x.ref?' data-rx="'+i+'" role="button"':'')+'><div class="dot">'+x.n[0]+'</div><div class="t"><b>'+x.n+'</b><span>'+x.d+' · '+x.t+'</span>'+(x.st?'<span class="pill">'+x.st+'</span>':'')+'</div><div class="amt '+(x.a>0?"pos":"neg")+'">'+(x.a>0?"+":"−")+$(Math.abs(x.a))+'</div></div>'}).join("")}
+var PINKEY=KEY+"-pin";
+function hashPin(p){var h=5381;for(var i=0;i<p.length;i++)h=((h<<5)+h+p.charCodeAt(i))>>>0;return h.toString(36)}
+function words(n){var ones=["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"],tens=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+function two(x){return x<20?ones[x]:tens[Math.floor(x/10)]+(x%10?"-"+ones[x%10]:"")}
+function three(x){return (Math.floor(x/100)?ones[Math.floor(x/100)]+" Hundred"+(x%100?" and ":""):"")+(x%100?two(x%100):"")}
+if(n===0)return "Zero";var out="",m=Math.floor(n/1000000),t=Math.floor(n%1000000/1000),r=n%1000;
+if(m)out+=three(m)+" Million";if(t)out+=(out?", ":"")+three(t)+" Thousand";if(r)out+=(out?", ":"")+three(r);return out}
+function renderLock(){var el=document.getElementById("lock");if(!lock){el.className="";el.innerHTML="";return}
+el.className="open";var titles={set1:"Create a passcode",set2:"Confirm your passcode",enter:"Enter passcode"};
+el.innerHTML='<div class="mark">S</div><h2>'+titles[lock.mode]+'</h2><p style="color:var(--muted);font-size:14px;text-align:center">'+(lock.mode==="enter"?"Unlock Succexxfull":"Choose a 4-digit passcode to lock the app")+'</p><div class="dots">'+[0,1,2,3].map(function(i){return '<i class="'+(lock.pin.length>i?"on":"")+'"></i>'}).join("")+'</div><div class="err">'+(lock.err||"")+'</div><div class="pad">'+["1","2","3","4","5","6","7","8","9","","0","⌫"].map(function(k){return k?'<button data-lk="'+k+'">'+k+'</button>':'<span></span>'}).join("")+'</div>'+(lock.mode==="enter"?'<button class="link" data-lreset="1">Forgot passcode? Reset app</button>':"")}
+function lockKey(k){if(k==="⌫"){lock.pin=lock.pin.slice(0,-1);lock.err="";renderLock();return}
+if(lock.pin.length>=4)return;lock.pin+=k;lock.err="";if(lock.pin.length<4){renderLock();return}
+var p=lock.pin;
+if(lock.mode==="set1"){lock={mode:"set2",pin:"",first:p,err:""}}
+else if(lock.mode==="set2"){if(p===lock.first){try{localStorage.setItem(PINKEY,hashPin(p))}catch(e){}lock=null}else{lock={mode:"set1",pin:"",first:"",err:"Passcodes did not match. Start again."}}}
+else{var saved=null;try{saved=localStorage.getItem(PINKEY)}catch(e){}if(hashPin(p)===saved){lock=null}else{lock.pin="";lock.err="Wrong passcode. Try again."}}
+renderLock();render()}
 function home(){
-return '<header><div class="logo"><i>S</i>Succexxfull</div><button class="av" aria-label="Profile: Chika Anselem Odoabuchi">CA</button></header>'+
+return '<header><div class="logo"><i>S</i>Succexxfull</div><span><button class="av" data-locknow="1" aria-label="Lock app" style="background:var(--line);color:var(--ink);margin-right:8px">🔒</button><button class="av" aria-label="Profile: Chika Anselem Odoabuchi">CA</button></span></header>'+
 '<section class="card"><span class="nm">CHIKA ANSELEM ODOABUCHI</span><small>Succexxfull balance</small><div class="big">'+$(S.bal)+'</div><p>Send to any Nigerian bank or fintech</p></section>'+
 '<div class="actions"><button class="act main" data-s="bank">Bank transfer</button><button class="act" data-s="send">Send to friend</button><button class="act" data-s="request">Request</button><button class="act" data-s="add">Add money</button></div>'+
 '<h2>Recent</h2>'+rows(S.tx.slice(0,5))+'<button class="link" data-v="activity">See all activity</button>'}
@@ -130,7 +166,9 @@ document.getElementById("main").innerHTML=view==="home"?home():view==="activity"
 document.getElementById("nav").innerHTML=nav();renderSheet()}
 function renderSheet(){var el=document.getElementById("sheet");
 if(!sheet){el.className="";el.innerHTML="";return}
-var s=sheet,title={bank:"Bank transfer",send:"Send to friend",request:"Request money",add:"Add money"}[s.type];
+var s=sheet;
+if(s.type==="receipt"){var x=s.tx;el.className="open";el.innerHTML='<div class="panel"><div class="rc"><div class="brand">SUCEXXFULL</div><h3>Transfer Receipt</h3><div class="amt2">'+$(-x.a)+'</div><div class="words">'+words(Math.round(-x.a))+' Naira Only</div><div class="rrow"><span>Recipient</span><b>'+x.n+'</b></div><div class="rrow"><span>Bank</span><b>'+x.bank+'</b></div><div class="rrow"><span>Account</span><b>••••••'+x.acct.slice(-4)+'</b></div><div class="rrow"><span>Date</span><b>'+new Date(x.ts).toLocaleString("en-NG",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})+'</b></div><div class="rrow"><span>Reference</span><b>'+x.ref+'</b></div><div class="rrow"><span>Status</span><b><span class="st">'+(x.st||"Completed")+'</span></b></div><div class="fine">Succexxfull · Successful Lifestyle Records Limited<br>This is a demo receipt — no real money moved.</div></div><button class="go" data-x="1" style="margin-top:14px">Done</button></div>';return}
+var title={bank:"Bank transfer",send:"Send to friend",request:"Request money",add:"Add money"}[s.type];
 var who=(s.type==="add"||s.type==="bank")?"":'<div class="who" role="group" aria-label="Choose a person">'+people.map(function(p){return '<button data-p="'+p+'" aria-pressed="'+(s.who===p)+'">'+p+'</button>'}).join("")+'</div>';
 el.className="open";var bankf=s.type==="bank"?bankFields(s):"";
 el.innerHTML='<div class="panel" role="dialog" aria-label="'+title+'"><h2>'+title+'</h2>'+who+bankf+'<div class="disp">₦'+(s.amt||"0")+'</div><div class="err">'+(s.err||"")+'</div><div class="pad">'+["1","2","3","4","5","6","7","8","9",".","0","⌫"].map(function(k){return '<button data-k="'+k+'">'+k+'</button>'}).join("")+'</div><button class="go" data-go="1">'+title+'</button><button class="link" data-x="1">Cancel</button></div>'}
@@ -142,13 +180,16 @@ sheet.amt=a}
 function go(){var s=sheet,v=parseFloat(s.amt);if(s.type==="bank"){if(!s.bank){s.err="Choose a bank or fintech.";return}if(!/^\d{10}$/.test(s.acct||"")){s.err="Enter a 10-digit account number.";return}if(!s.holder){s.err=s.fail||"Enter the recipient's name.";return}}
 if(!(v>0)){s.err="Enter an amount first.";return}
 if(s.type!=="add"&&s.type!=="bank"&&!s.who){s.err="Choose who this is for.";return}
-if(s.type==="bank"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;S.tx.unshift({n:s.holder,d:s.bank+" ••••"+s.acct.slice(-4),a:-v,t:"Today",st:"Pending"});toast("Transfer pending — "+$(v)+" to "+s.holder)}else if(s.type==="send"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;S.tx.unshift({n:s.who,d:"Sent",a:-v,t:"Today"});toast("Sent "+$(v)+" to "+s.who)}
+if(s.type==="bank"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;var tx={n:s.holder,d:s.bank+" ••••"+s.acct.slice(-4),a:-v,t:"Today",st:"Pending",ref:"SXF"+Date.now().toString().slice(-10),ts:Date.now(),bank:s.bank,acct:s.acct};S.tx.unshift(tx);s.doneTx=tx}else if(s.type==="send"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;S.tx.unshift({n:s.who,d:"Sent",a:-v,t:"Today"});toast("Sent "+$(v)+" to "+s.who)}
 else if(s.type==="request"){S.tx.unshift({n:s.who,d:"Requested",a:0.0001,t:"Today"});S.tx[0].a=v;S.tx[0].d="Request paid";toast("Requested "+$(v)+" from "+s.who)}
 else{S.bal+=v;S.tx.unshift({n:"Bank",d:"Added money",a:v,t:"Today"});toast("Added "+$(v))}
 if(s.type==="request"){S.tx.shift()}
-save();sheet=null}
+save();sheet=s.doneTx?{type:"receipt",tx:s.doneTx}:null}
 var appEl=document.getElementById("app");appEl.addEventListener("change",function(e){if(e.target.id==="bk"&&sheet){sheet.bank=e.target.value;resolve()}});appEl.addEventListener("input",function(e){if(e.target.id==="ac"&&sheet){e.target.value=e.target.value.replace(/\D/g,"");sheet.acct=e.target.value;resolve()}if(e.target.id==="rn"&&sheet){sheet.holder=e.target.value.trim()}});
-appEl.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+appEl.addEventListener("click",function(e){var r=e.target.closest("[data-rx]");if(r&&!sheet){sheet={type:"receipt",tx:S.tx[+r.dataset.rx]};render();return}var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+if(d.lk){lockKey(d.lk);return}
+if(d.locknow){lock={mode:"enter",pin:"",err:""};renderLock();return}
+if(d.lreset){if(confirm("Reset the app? This clears your passcode and all demo data.")){try{localStorage.removeItem(KEY);localStorage.removeItem(PINKEY)}catch(e){}S=load();lock=null;view="home";sheet=null;renderLock()}return}
 if(d.v){view=d.v}
 else if(d.s){sheet={type:d.s,amt:"",who:""}}
 else if(d.j!==undefined){var j=S.jars[d.j];if(S.bal<5000){toast("Not enough balance");return}S.bal-=5000;j.saved=Math.min(j.goal,j.saved+5000);S.tx.unshift({n:j.name,d:"Saved to jar",a:-5000,t:"Today"});save();toast("Saved ₦5,000 to "+j.name)}
@@ -159,6 +200,7 @@ else if(d.x){sheet=null}
 else return;
 render()});
 render();
+(function(){var has=false;try{has=!!localStorage.getItem(PINKEY)}catch(e){}lock=has?{mode:"enter",pin:"",err:""}:{mode:"set1",pin:"",err:""};renderLock()})();
 </script>
 </body>
 </html>
