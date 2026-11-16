@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chippers Cash</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -260,6 +266,7 @@ else return;
 render()});
 render();
 (function(){var has=false;try{has=!!localStorage.getItem(PINKEY)}catch(e){}lock=has?{mode:"enter",pin:"",err:""}:{mode:"set1",pin:"",err:""};renderLock()})();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){})}
 </script>
 </body>
 </html>
