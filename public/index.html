@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Succexxfull</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F4F4;--surface:#fff;--ink:#000;--muted:#666;--line:#E0E0E0;--brand:#000;--onbrand:#fff;--pos:#000;--neg:#000;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--surface:#111;--ink:#fff;--muted:#9A9A9A;--line:#2A2A2A;--brand:#fff;--onbrand:#000;--pos:#fff;--neg:#fff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--surface:#111;--ink:#fff;--muted:#9A9A9A;--line:#2A2A2A;--brand:#fff;--onbrand:#000;--pos:#fff;--neg:#fff;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 "DM Sans",system-ui,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;position:relative}
+main{flex:1;overflow-y:auto;padding:20px 20px 96px}
+h1,h2,.big{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.logo{font:800 24px "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em}
+.logo i{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--brand);color:var(--onbrand);font:800 19px "Bricolage Grotesque",system-ui,sans-serif;font-style:normal;letter-spacing:0;margin-right:9px;vertical-align:middle}
+.av{width:38px;height:38px;border-radius:50%;background:var(--brand);color:var(--onbrand);display:grid;place-items:center;font-weight:700;border:0}
+.card{background:var(--brand);color:var(--onbrand);border-radius:28px;padding:24px;position:relative;overflow:hidden;min-height:170px}
+.card::after{content:"";position:absolute;right:-48px;top:-48px;width:170px;height:170px;border-radius:50%;border:16px dashed var(--onbrand);opacity:.22}
+.card small{opacity:.8;font-size:14px}
+.big{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:6px}
+.card p{margin-top:14px;font-size:14px;opacity:.85}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0 24px}
+.act{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:18px;padding:14px 6px;font:700 15px "DM Sans",sans-serif;cursor:pointer;min-height:48px}
+.act.main{background:var(--brand);border-color:var(--brand);color:var(--onbrand)}
+button:focus-visible{outline:3px solid var(--muted);outline-offset:2px}
+h2{font-size:20px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.dot{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--line);flex:none}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:500}
+.row .t span{color:var(--muted);font-size:14px}
+.amt{font-weight:700;font-variant-numeric:tabular-nums}
+.pos{color:var(--pos)}.neg{color:var(--ink)}
+.jar{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.jar .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.bar{height:12px;border-radius:99px;background:var(--line);margin:12px 0;overflow:hidden}
+.bar div{height:100%;background:var(--brand);border-radius:99px;transition:width .4s}
+.jar button{background:var(--brand);color:var(--onbrand);border:0;border-radius:12px;padding:10px 14px;font:700 14px "DM Sans",sans-serif;cursor:pointer}
+nav{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;border:0;color:var(--muted);font:700 14px "DM Sans",sans-serif;padding:12px 0;cursor:pointer;border-radius:12px}
+nav button[aria-current="true"]{color:var(--ink);background:var(--line)}
+#sheet{position:absolute;inset:0;background:rgba(10,15,30,.55);display:none;align-items:flex-end}
+#sheet.open{display:flex}
+.panel{background:var(--surface);width:100%;border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.panel{animation:none}.bar div{transition:none}}
+.who{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
+.who button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 14px;font:500 15px "DM Sans",sans-serif;cursor:pointer}
+.who button[aria-pressed="true"]{background:var(--brand);color:var(--onbrand);border-color:var(--brand)}
+.disp{text-align:center;font:800 44px "Bricolage Grotesque",sans-serif;margin:6px 0}
+.err{font-weight:700;color:var(--neg);text-align:center;min-height:22px;font-size:14px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 14px}
+.pad button{background:var(--bg);border:0;border-radius:14px;padding:14px;font:700 20px "DM Sans",sans-serif;color:var(--ink);cursor:pointer}
+.go{width:100%;background:var(--brand);color:var(--onbrand);border:0;border-radius:16px;padding:16px;font:800 17px "DM Sans",sans-serif;cursor:pointer}
+.link{background:none;border:0;color:var(--muted);width:100%;padding:12px;font:500 15px "DM Sans",sans-serif;cursor:pointer}
+#toast{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+#toast.on{opacity:1}
+.card .nm{display:block;max-width:72%;font-weight:700;font-size:13px;letter-spacing:.03em;margin-bottom:12px}
+.panel{max-height:94%;overflow-y:auto}
+.holder{min-height:22px;margin:-2px 0 8px;font-size:14px;color:var(--muted)}.holder b{color:var(--ink);letter-spacing:.02em}
+.panel select,.panel input{width:100%;margin:0 0 10px;padding:13px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:500 16px "DM Sans",sans-serif}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="main"></main>
+  <nav id="nav"></nav>
+  <div id="sheet"></div>
+  <div id="toast" role="status"></div>
+</div>
+<script>
+var KEY="succexxfull-v1";
+var people=["Amara","Tunde","Ngozi","Emeka","Bisi"];
+var def={bal:1284650.5,tx:[
+{n:"OPay",d:"Transfer to ••••4821",a:-45000,t:"Today"},
+{n:"Amara",d:"Lunch split",a:-12500,t:"Today"},
+{n:"Payroll",d:"Salary",a:850000,t:"Yesterday"},
+{n:"Ngozi",d:"Paid you back",a:60000,t:"Yesterday"},
+{n:"Kuda Bank",d:"Transfer to ••••9032",a:-30000,t:"Yesterday"},
+{n:"MTN",d:"Airtime",a:-5000,t:"Mon"},
+{n:"Ikeja Electric",d:"Electricity token",a:-18400,t:"Mon"},
+{n:"Tunde",d:"Concert tickets",a:-88000,t:"Sun"},
+{n:"PalmPay",d:"Transfer from ••••1177",a:25000,t:"Sun"},
+{n:"Shoprite",d:"Groceries",a:-42350,t:"Sat"},
+{n:"Netflix",d:"Subscription",a:-4400,t:"Sat"},
+{n:"Emeka",d:"Freelance payment",a:150000,t:"Fri"},
+{n:"Uber",d:"Ride",a:-6800,t:"Fri"},
+{n:"Access Bank",d:"Transfer to ••••7745",a:-200000,t:"Thu"},
+{n:"Guaranty Trust Bank (GTBank)",d:"Transfer from ••••2290",a:75000,t:"Thu"},
+{n:"Bisi",d:"Birthday gift",a:-15000,t:"Wed"},
+{n:"DSTV",d:"Subscription",a:-24500,t:"Wed"}],
+jars:[{name:"Lisbon trip",goal:1200000,saved:640000},{name:"Rainy day",goal:3000000,saved:1180000},{name:"New laptop",goal:900000,saved:810000}]};
+var banks={"Banks":["Access Bank","Citibank Nigeria","Ecobank Nigeria","Fidelity Bank","First Bank of Nigeria","First City Monument Bank (FCMB)","Globus Bank","Guaranty Trust Bank (GTBank)","Heritage Bank","Jaiz Bank","Keystone Bank","Polaris Bank","Providus Bank","Stanbic IBTC Bank","Standard Chartered Bank","Sterling Bank","SunTrust Bank","TAJBank","Titan Trust Bank","Union Bank","United Bank for Africa (UBA)","Unity Bank","Wema Bank","Zenith Bank"],"Fintechs":["ALAT by Wema","Brass","Carbon","Eyowo","FairMoney","Kuda Bank","Mintyn Bank","Moniepoint","OPay","Paga","PalmPay","Rubies Bank","Sparkle","VFD Microfinance Bank"]};
+function bankFields(s){return '<select id="bk" aria-label="Bank or fintech"><option value="">Choose bank or fintech</option>'+Object.keys(banks).map(function(g){return '<optgroup label="'+g+'">'+banks[g].map(function(b){return '<option'+(s.bank===b?' selected':'')+'>'+b+'</option>'}).join("")+'</optgroup>'}).join("")+'</select><input id="ac" inputmode="numeric" maxlength="10" autocomplete="off" aria-label="Account number" placeholder="10-digit account number" value="'+(s.acct||"")+'"><div id="holder" class="holder" aria-live="polite">'+holderText(s)+'</div>'}
+var FN=["Chinedu","Adaeze","Oluwaseun","Ibrahim","Funmilayo","Emeka","Aisha","Tunde","Ngozi","Babatunde","Halima","Ifeanyi","Blessing","Segun","Zainab","Obinna","Folake","Musa","Chiamaka","Kelechi"];
+var LN=["Okafor","Adeyemi","Bello","Nwosu","Ogunleye","Abubakar","Eze","Balogun","Okonkwo","Lawal","Ibekwe","Danjuma","Adebayo","Umeh","Yusuf","Onyeama","Fashola","Obi","Salami","Ajayi"];
+function nameFor(b,a){var h=0,t=b+a;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;var f=h%20,m=(f+1+(h>>>5)%19)%20;return (FN[f]+" "+FN[m]+" "+LN[(h>>>9)%20]).toUpperCase()}
+function holderText(s){return s.holder?'<b>'+s.holder+'</b>'+(s.demo?'<span> · demo lookup</span>':''):s.looking?'Looking up account…':s.fail||''}
+function showHolder(){var h=document.getElementById("holder");if(h&&sheet)h.innerHTML=holderText(sheet)}
+var rt,codes={};
+fetch("/api/banks").then(function(r){return r.json()}).then(function(l){if(!Array.isArray(l)||!l.length)return;codes={};l.forEach(function(x){codes[x.name]=x.code});banks={"All banks and fintechs":Object.keys(codes).sort()}}).catch(function(){});
+function resolve(){if(!sheet)return;sheet.holder="";sheet.fail="";sheet.demo=false;clearTimeout(rt);var ok=sheet.bank&&/^\d{10}$/.test(sheet.acct||"");sheet.looking=!!ok;showHolder();if(!ok)return;var s=sheet,b=s.bank,a=s.acct;
+function done(n,e){if(sheet!==s||s.bank!==b||s.acct!==a)return;s.looking=false;s.holder=n||"";s.fail=e||"";showHolder()}
+if(codes[b]){fetch("/api/resolve?account_number="+a+"&bank_code="+encodeURIComponent(codes[b])).then(function(r){return r.json()}).then(function(d){d.account_name?done(d.account_name):done("",d.error||"Couldn’t verify this account.")}).catch(function(){done("","Couldn’t reach the server. Try again.")})}
+else{s.demo=true;rt=setTimeout(function(){done(nameFor(b,a))},800)}}
+var S=load(),view="home",sheet=null;
+function load(){try{var r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return JSON.parse(JSON.stringify(def))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function $(n){return "₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.className="on";setTimeout(function(){t.className=""},1800)}
+function rows(list){return list.map(function(x){return '<div class="row"><div class="dot">'+x.n[0]+'</div><div class="t"><b>'+x.n+'</b><span>'+x.d+' · '+x.t+'</span></div><div class="amt '+(x.a>0?"pos":"neg")+'">'+(x.a>0?"+":"−")+$(Math.abs(x.a))+'</div></div>'}).join("")}
+function home(){
+return '<header><div class="logo"><i>S</i>Succexxfull</div><button class="av" aria-label="Profile: Chika Anselem Odoabuchi">CA</button></header>'+
+'<section class="card"><span class="nm">CHIKA ANSELEM ODOABUCHI</span><small>Succexxfull balance</small><div class="big">'+$(S.bal)+'</div><p>Send to any Nigerian bank or fintech</p></section>'+
+'<div class="actions"><button class="act main" data-s="bank">Bank transfer</button><button class="act" data-s="send">Send to friend</button><button class="act" data-s="request">Request</button><button class="act" data-s="add">Add money</button></div>'+
+'<h2>Recent</h2>'+rows(S.tx.slice(0,5))+'<button class="link" data-v="activity">See all activity</button>'}
+function activity(){return '<header><h2 style="margin:0">Activity</h2></header>'+rows(S.tx)}
+function jars(){var tot=S.jars.reduce(function(a,j){return a+j.saved},0);
+return '<header><h2 style="margin:0">Chip jars</h2><span class="amt">'+$(tot)+' saved</span></header>'+S.jars.map(function(j,i){var p=Math.min(100,Math.round(j.saved/j.goal*100));
+return '<div class="jar"><div class="top"><b>'+j.name+'</b><span style="color:var(--muted)">'+p+'%</span></div><div class="bar"><div style="width:'+p+'%"></div></div><div class="top"><span>'+$(j.saved)+' of '+$(j.goal)+'</span><button data-j="'+i+'">Save ₦5,000</button></div></div>'}).join("")}
+function nav(){var t=[["home","Home"],["activity","Activity"],["jars","Jars"]];
+return t.map(function(x){return '<button data-v="'+x[0]+'" aria-current="'+(view===x[0])+'">'+x[1]+'</button>'}).join("")}
+function render(){
+document.getElementById("main").innerHTML=view==="home"?home():view==="activity"?activity():jars();
+document.getElementById("nav").innerHTML=nav();renderSheet()}
+function renderSheet(){var el=document.getElementById("sheet");
+if(!sheet){el.className="";el.innerHTML="";return}
+var s=sheet,title={bank:"Bank transfer",send:"Send to friend",request:"Request money",add:"Add money"}[s.type];
+var who=(s.type==="add"||s.type==="bank")?"":'<div class="who" role="group" aria-label="Choose a person">'+people.map(function(p){return '<button data-p="'+p+'" aria-pressed="'+(s.who===p)+'">'+p+'</button>'}).join("")+'</div>';
+el.className="open";var bankf=s.type==="bank"?bankFields(s):"";
+el.innerHTML='<div class="panel" role="dialog" aria-label="'+title+'"><h2>'+title+'</h2>'+who+bankf+'<div class="disp">₦'+(s.amt||"0")+'</div><div class="err">'+(s.err||"")+'</div><div class="pad">'+["1","2","3","4","5","6","7","8","9",".","0","⌫"].map(function(k){return '<button data-k="'+k+'">'+k+'</button>'}).join("")+'</div><button class="go" data-go="1">'+title+'</button><button class="link" data-x="1">Cancel</button></div>'}
+function key(k){var a=sheet.amt||"";sheet.err="";
+if(k==="⌫")a=a.slice(0,-1);
+else if(k==="."){if(a.indexOf(".")<0)a=(a||"0")+"."}
+else{if(/\.\d\d$/.test(a)||a.length>7)return;a=a==="0"?k:a+k}
+sheet.amt=a}
+function go(){var s=sheet,v=parseFloat(s.amt);if(s.type==="bank"){if(!s.bank){s.err="Choose a bank or fintech.";return}if(!/^\d{10}$/.test(s.acct||"")){s.err="Enter a 10-digit account number.";return}if(!s.holder){s.err=s.fail||"Wait for the account name to appear.";return}}
+if(!(v>0)){s.err="Enter an amount first.";return}
+if(s.type!=="add"&&s.type!=="bank"&&!s.who){s.err="Choose who this is for.";return}
+if(s.type==="bank"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;S.tx.unshift({n:s.holder,d:s.bank+" ••••"+s.acct.slice(-4),a:-v,t:"Today"});toast("Sent "+$(v)+" to "+s.holder)}else if(s.type==="send"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;S.tx.unshift({n:s.who,d:"Sent",a:-v,t:"Today"});toast("Sent "+$(v)+" to "+s.who)}
+else if(s.type==="request"){S.tx.unshift({n:s.who,d:"Requested",a:0.0001,t:"Today"});S.tx[0].a=v;S.tx[0].d="Request paid";toast("Requested "+$(v)+" from "+s.who)}
+else{S.bal+=v;S.tx.unshift({n:"Bank",d:"Added money",a:v,t:"Today"});toast("Added "+$(v))}
+if(s.type==="request"){S.tx.shift()}
+save();sheet=null}
+var appEl=document.getElementById("app");appEl.addEventListener("change",function(e){if(e.target.id==="bk"&&sheet){sheet.bank=e.target.value;resolve()}});appEl.addEventListener("input",function(e){if(e.target.id==="ac"&&sheet){e.target.value=e.target.value.replace(/\D/g,"");sheet.acct=e.target.value;resolve()}});
+appEl.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+if(d.v){view=d.v}
+else if(d.s){sheet={type:d.s,amt:"",who:""}}
+else if(d.j!==undefined){var j=S.jars[d.j];if(S.bal<5000){toast("Not enough balance");return}S.bal-=5000;j.saved=Math.min(j.goal,j.saved+5000);S.tx.unshift({n:j.name,d:"Saved to jar",a:-5000,t:"Today"});save();toast("Saved ₦5,000 to "+j.name)}
+else if(d.p){sheet.who=d.p;sheet.err=""}
+else if(d.k){key(d.k)}
+else if(d.go){go()}
+else if(d.x){sheet=null}
+else return;
+render()});
+render();
+</script>
+</body>
+</html>
