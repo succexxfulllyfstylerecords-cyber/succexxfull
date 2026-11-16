@@ -105,6 +105,21 @@ nav button[aria-current="true"]{color:var(--ink);background:var(--line)}
 .prow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;color:var(--ink);font:500 15px "DM Sans",sans-serif;cursor:pointer}
 .prow span{color:var(--muted);flex:none}
 .prow b{font-weight:600;text-align:right}
+.eye{background:none;border:0;cursor:pointer;font-size:15px;color:inherit;padding:0 4px;vertical-align:middle}
+.ccwrap{perspective:1200px;margin-bottom:14px}
+.cc{position:relative;height:204px;transform-style:preserve-3d;transition:transform .5s}
+.cc.flip{transform:rotateY(180deg)}
+.cc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;padding:20px;background:linear-gradient(135deg,#1c1c1c,#000);color:#fff;overflow:hidden}
+.cc .back{transform:rotateY(180deg)}
+.cc .brand2{font:800 15px "Bricolage Grotesque",sans-serif;letter-spacing:.14em}
+.cc .chip{width:44px;height:32px;border-radius:7px;background:linear-gradient(135deg,#e8e8e8,#bdbdbd);margin:18px 0 14px}
+.cc .num{font:700 20px "DM Sans",sans-serif;letter-spacing:.1em}
+.cc .crow{display:flex;justify-content:space-between;gap:12px;margin-top:16px;font-size:11px;color:#bbb}
+.cc .crow b{display:block;color:#fff;font-size:13px;margin-top:2px}
+.cc .mag{height:36px;background:#333;margin:6px -20px 14px}
+.cc .sig{background:#eee;color:#000;font-style:italic;padding:7px 10px;border-radius:6px;font-size:13px}
+.cc .cfine{font-size:10.5px;color:#999;margin-top:12px}
+@media(prefers-reduced-motion:reduce){.cc{transition:none}}
 </style>
 </head>
 <body>
@@ -139,7 +154,17 @@ var def={bal:984650.5,tx:[
 {n:"Access Bank",d:"Transfer to ••••7745",a:-200000,t:"Thu"},
 {n:"Guaranty Trust Bank (GTBank)",d:"Transfer from ••••2290",a:75000,t:"Thu"},
 {n:"Bisi",d:"Birthday gift",a:-15000,t:"Wed"},
-{n:"DSTV",d:"Subscription",a:-24500,t:"Wed"}],
+{n:"DSTV",d:"Subscription",a:-24500,t:"Wed"},
+{n:"Bolt",d:"Ride",a:-5400,t:"12 Nov"},
+{n:"Jumia",d:"Online order",a:-38900,t:"12 Nov"},
+{n:"Chicken Republic",d:"Food",a:-8750,t:"11 Nov"},
+{n:"Payroll",d:"Salary — October",a:850000,t:"10 Nov"},
+{n:"POS Purchase",d:"Supermarket",a:-26750,t:"10 Nov"},
+{n:"Spotify",d:"Subscription",a:-1900,t:"9 Nov"},
+{n:"First Bank",d:"Transfer from ••••5510",a:120000,t:"9 Nov"},
+{n:"School Fees",d:"Term payment",a:-210000,t:"8 Nov"},
+{n:"Interest",d:"SafeBox interest",a:6420,t:"8 Nov"},
+{n:"Airtel",d:"Data bundle",a:-3500,t:"7 Nov"}],
 jars:[{name:"Lisbon trip",goal:1200000,saved:640000},{name:"Rainy day",goal:3000000,saved:1180000},{name:"New laptop",goal:900000,saved:810000}]};
 var banks={"Banks":["Access Bank","Citibank Nigeria","Ecobank Nigeria","Fidelity Bank","First Bank of Nigeria","First City Monument Bank (FCMB)","Globus Bank","Guaranty Trust Bank (GTBank)","Heritage Bank","Jaiz Bank","Keystone Bank","Polaris Bank","Providus Bank","Stanbic IBTC Bank","Standard Chartered Bank","Sterling Bank","SunTrust Bank","TAJBank","Titan Trust Bank","Union Bank","United Bank for Africa (UBA)","Unity Bank","Wema Bank","Zenith Bank"],"Fintechs":["ALAT by Wema","Brass","Carbon","Eyowo","FairMoney","Kuda Bank","Mintyn Bank","Moniepoint","OPay","Paga","PalmPay","Rubies Bank","Sparkle","VFD Microfinance Bank"]};
 function bankFields(s){return '<select id="bk" aria-label="Bank or fintech"><option value="">Choose bank or fintech</option>'+Object.keys(banks).map(function(g){return '<optgroup label="'+g+'">'+banks[g].map(function(b){return '<option'+(s.bank===b?' selected':'')+'>'+b+'</option>'}).join("")+'</optgroup>'}).join("")+'</select><input id="ac" inputmode="numeric" maxlength="10" autocomplete="off" aria-label="Account number" placeholder="10-digit account number" value="'+(s.acct||"")+'"><div id="holder" class="holder" aria-live="polite">'+holderText(s)+'</div><input id="rn" autocomplete="off" aria-label="Recipient name" placeholder="Recipient name" value="'+(s.holder||"")+'">'}
@@ -150,13 +175,15 @@ fetch("/api/banks").then(function(r){return r.json()}).then(function(l){if(!Arra
 function resolve(){if(!sheet)return;sheet.holder="";sheet.fail="";clearTimeout(rt);var rn=document.getElementById("rn");if(rn)rn.value="";var ok=sheet.bank&&/^\d{10}$/.test(sheet.acct||"");sheet.looking=!!ok&&!!codes[sheet.bank];showHolder();if(!ok||!codes[sheet.bank])return;var s=sheet,b=s.bank,a=s.acct;
 function done(n,e){if(sheet!==s||s.bank!==b||s.acct!==a)return;s.looking=false;s.holder=n||"";s.fail=e||"";showHolder()}
 fetch("/api/resolve?account_number="+a+"&bank_code="+encodeURIComponent(codes[b])).then(function(r){return r.json()}).then(function(d){d.account_name?done(d.account_name):done("",d.error||"Couldn’t verify this account.")}).catch(function(){done("","Couldn’t reach the server. Try again.")})}
-var S=load(),view="home",sheet=null,lock=null;
+var S=load(),view="home",sheet=null,lock=null,cardFlip=false;
 function defProf(){return {user:"chikaanselem",phone:"0815 390 5098",addr:"1 Suleiman Abdullahi Street, Agungi, Lekki, Lagos",dob:"13 Mar 1991"}}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);o.prof=o.prof||defProf();
 if(!o.mig2){o.mig2=1;o.tx.forEach(function(x){if(x.st==="Pending")x.st="Successful"});
 var D=[["Landlord","Rent payment",120000],["AutoHub Motors","Car servicing",80000],["Family Support","Sent to family",65000],["Studio Session","Music production",35000]];
 for(var i=D.length-1;i>=0;i--)o.tx.unshift({n:D[i][0],d:D[i][1],a:-D[i][2],t:"Today"});o.bal-=300000;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
-return o}}catch(e){}var c=JSON.parse(JSON.stringify(def));c.prof=defProf();c.mig2=1;return c}
+if(!o.mig3){o.mig3=1;var X=[["Bolt","Ride",-5400,"12 Nov"],["Jumia","Online order",-38900,"12 Nov"],["Chicken Republic","Food",-8750,"11 Nov"],["Payroll","Salary — October",850000,"10 Nov"],["POS Purchase","Supermarket",-26750,"10 Nov"],["Spotify","Subscription",-1900,"9 Nov"],["First Bank","Transfer from ••••5510",120000,"9 Nov"],["School Fees","Term payment",-210000,"8 Nov"],["Interest","SafeBox interest",6420,"8 Nov"],["Airtel","Data bundle",-3500,"7 Nov"]];
+X.forEach(function(x){o.tx.push({n:x[0],d:x[1],a:x[2],t:x[3]})});try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+return o}}catch(e){}var c=JSON.parse(JSON.stringify(def));c.prof=defProf();c.mig2=1;c.mig3=1;return c}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function $(n){return "₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.className="on";setTimeout(function(){t.className=""},1800)}
@@ -183,7 +210,7 @@ function doReset(){try{localStorage.removeItem(KEY);localStorage.removeItem(PINK
 function tile(ic,label,attrs){return '<button class="tile" '+attrs+'><span class="ic">'+ic+'</span>'+label+'</button>'}
 function home(){var l=S.tx[0];
 return '<header><div class="logo"><i>C</i>Chippers Cash</div><span><button class="av" data-locknow="1" aria-label="Lock app" style="background:var(--line);color:var(--ink);margin-right:8px">🔒</button><button class="av" aria-label="Profile: Chika Anselem Odoabuchi">CA</button></span></header>'+
-'<section class="bcard"><span class="nm">CHIKA ANSELEM ODOABUCHI</span><small>Total Balance</small><div class="big">'+$(S.bal)+'</div><div class="rowb"><button class="hist" data-v="activity">Transaction History ›</button><button class="addm" data-s="add">+ Add Money</button></div></section>'+
+'<section class="bcard"><span class="nm">CHIKA ANSELEM ODOABUCHI</span><small>Total Balance</small><button class="eye" data-eye="1" aria-label="Hide or show balance">'+(S.hide?"🙈":"👁")+'</button><div class="big">'+(S.hide?"₦ ••••••••":$(S.bal))+'</div><div class="rowb"><button class="hist" data-v="activity">Transaction History ›</button><button class="addm" data-s="add">+ Add Money</button></div></section>'+
 (l?'<button class="strip" data-v="activity"><span class="lft">🕘 <span><b>'+l.n+'</b> · '+(l.a>0?"+":"−")+$(Math.abs(l.a))+'</span></span><span class="chev">Transactions ›</span></button>':"")+
 '<button class="strip" data-v="jars"><span class="lft">🏪 <span>Business Service - Today\'s Sales: <b>₦0.00</b></span></span><span class="chev">›</span></button>'+
 '<div class="panel2"><div class="tiles">'+
@@ -201,7 +228,13 @@ return '<header><h2 style="margin:0">Wealth</h2><span class="amt">'+$(tot)+' sav
 return '<div class="jar"><div class="top"><b>'+j.name+'</b><span style="color:var(--muted)">'+p+'%</span></div><div class="bar"><div style="width:'+p+'%"></div></div><div class="top"><span>'+$(j.saved)+' of '+$(j.goal)+'</span><button data-j="'+i+'">Save ₦5,000</button></div></div>'}).join("")}
 function rewards(){var off=[["Cashback Friday","Earn 1% back on bank transfers"],["SafeBox Boost","Save ₦50,000 to unlock 18% p.a."],["Invite & Earn","₦500 for every friend who joins"]];
 return '<header><h2 style="margin:0">Rewards</h2></header>'+off.map(function(o){return '<div class="row"><div class="dot">🎁</div><div class="t"><b>'+o[0]+'</b><span>'+o[1]+'</span></div></div>'}).join("")+'<p style="color:var(--muted);font-size:14px;margin-top:14px">Rewards launch fully with live accounts.</p>'}
-function cards(){return '<header><h2 style="margin:0">Cards</h2></header><div class="rc" style="margin-bottom:14px"><div class="brand">CHIPPERS CASH</div><h3 style="margin-top:18px;letter-spacing:.14em">•••• •••• •••• 4021</h3><div class="rrow"><span>Card holder</span><b>CHIKA ANSELEM ODOABUCHI</b></div><div class="rrow"><span>Expires</span><b>12/29</b></div></div><p style="color:var(--muted);font-size:14px">Virtual cards are coming soon. Physical cards can be requested here once accounts go live.</p>'}
+function cards(){return '<header><h2 style="margin:0">Cards</h2>'+(S.frozen?'<span class="pill">Frozen</span>':"")+'</header>'+
+'<div class="ccwrap"><div class="cc'+(cardFlip?" flip":"")+'">'+
+'<div class="face front"><div class="brand2">CHIPPERS CASH</div><div class="chip"></div><div class="num">5399 8310 2746 4021</div><div class="crow"><span>Card holder<b>CHIKA ANSELEM ODOABUCHI</b></span><span>Expires<b>12/29</b></span></div></div>'+
+'<div class="face back"><div class="mag"></div><div class="sig">Chika Anselem Odoabuchi</div><div class="crow"><span>CVV<b>317</b></span><span>24/7 help<b>0700 CHIPPERS</b></span></div><p class="cfine">This card is the property of Chippers Cash · Successful Lifestyle Records Limited. If found, please return to any Chippers Cash office.</p></div>'+
+'</div></div>'+
+'<button class="strip" data-flip="1"><span class="lft">🔄 <span>'+(cardFlip?"Show card front":"Flip card — see back &amp; CVV")+'</span></span><span class="chev">›</span></button>'+
+'<button class="strip" data-freeze="1"><span class="lft">❄️ <span>'+(S.frozen?"Unfreeze card":"Freeze card")+'</span></span><span class="chev">›</span></button>'}
 function prow(l,v,f){return '<button class="prow" data-edit="'+f+'"><span>'+l+'</span><b>'+v+' ›</b></button>'}
 function me(){var p=S.prof;
 return '<header><h2 style="margin:0">Me</h2></header><div class="row"><div class="dot">CA</div><div class="t"><b>CHIKA ANSELEM ODOABUCHI</b><span>@'+p.user+' · succexxfulliving@gmail.com</span></div></div>'+
@@ -249,6 +282,9 @@ if(d.lk){lockKey(d.lk);return}
 if(d.locknow){lock={mode:"enter",pin:"",err:""};renderLock();return}
 if(d.lreset){if(confirm("Reset the app? This clears your passcode and all demo data."))doReset();return}
 if(d.xreset){if(confirm("Reset the app? This clears your passcode and all demo data."))doReset();return}
+if(d.eye){S.hide=!S.hide;save();render();return}
+if(d.flip){cardFlip=!cardFlip;render();return}
+if(d.freeze){S.frozen=!S.frozen;save();render();toast(S.frozen?"Card frozen":"Card unfrozen");return}
 if(d.chpass){lock={mode:"chg",pin:"",err:""};renderLock();return}
 if(d.edit){var lb={user:"Username",phone:"Phone number",addr:"Address",dob:"Date of birth"};sheet={type:"edit",field:d.edit,label:lb[d.edit],val:S.prof[d.edit]};render();return}
 if(d.save){var ef=document.getElementById("ef");if(ef&&sheet&&sheet.field){var nv=ef.value.trim();if(nv)S.prof[sheet.field]=nv;save()}sheet=null;render();toast("Saved");return}
