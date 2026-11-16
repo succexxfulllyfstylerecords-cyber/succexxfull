@@ -120,11 +120,11 @@ nav button[aria-current="true"]{color:var(--ink);background:var(--line)}
 .cc .sig{background:#eee;color:#000;font-style:italic;padding:7px 10px;border-radius:6px;font-size:13px}
 .cc .cfine{font-size:10.5px;color:#999;margin-top:12px}
 @media(prefers-reduced-motion:reduce){.cc{transition:none}}
-.darkpage{margin:-20px -20px -96px;padding:20px 16px 112px;background:#0A1730;color:#fff;min-height:calc(100% + 96px)}
+.darkpage{margin:-20px -20px -96px;padding:20px 16px 112px;background:#000;color:#fff;min-height:calc(100% + 96px)}
 .dp-title{text-align:center;font-size:19px;margin-bottom:4px;color:#fff}
 .dsec{font:700 15px "DM Sans",sans-serif;margin:20px 0 10px;color:#fff}
 .dtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.dtile{background:#182747;border:0;border-radius:14px;padding:14px 4px 11px;display:flex;flex-direction:column;align-items:center;gap:8px;font:600 12.5px "DM Sans",sans-serif;color:#fff;cursor:pointer}
+.dtile{background:#1B1B1B;border:0;border-radius:14px;padding:14px 4px 11px;display:flex;flex-direction:column;align-items:center;gap:8px;font:600 12.5px "DM Sans",sans-serif;color:#fff;cursor:pointer}
 .dtile .dic{font-size:21px;line-height:1}
 </style>
 </head>
@@ -181,7 +181,7 @@ fetch("/api/banks").then(function(r){return r.json()}).then(function(l){if(!Arra
 function resolve(){if(!sheet)return;sheet.holder="";sheet.fail="";clearTimeout(rt);var rn=document.getElementById("rn");if(rn)rn.value="";var ok=sheet.bank&&/^\d{10}$/.test(sheet.acct||"");sheet.looking=!!ok&&!!codes[sheet.bank];showHolder();if(!ok||!codes[sheet.bank])return;var s=sheet,b=s.bank,a=s.acct;
 function done(n,e){if(sheet!==s||s.bank!==b||s.acct!==a)return;s.looking=false;s.holder=n||"";s.fail=e||"";showHolder()}
 fetch("/api/resolve?account_number="+a+"&bank_code="+encodeURIComponent(codes[b])).then(function(r){return r.json()}).then(function(d){d.account_name?done(d.account_name):done("",d.error||"Couldn’t verify this account.")}).catch(function(){done("","Couldn’t reach the server. Try again.")})}
-var S=load(),view="home",sheet=null,lock=null,cardFlip=false;
+var S=load(),view="services",sheet=null,lock=null,cardFlip=false;
 function defProf(){return {user:"chikaanselem",phone:"0815 390 5098",addr:"1 Suleiman Abdullahi Street, Agungi, Lekki, Lagos",dob:"13 Mar 1991"}}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);o.prof=o.prof||defProf();
 if(!o.mig2){o.mig2=1;o.tx.forEach(function(x){if(x.st==="Pending")x.st="Successful"});
@@ -212,7 +212,7 @@ else if(lock.mode==="set2"){if(p===lock.first){try{localStorage.setItem(PINKEY,h
 else if(lock.mode==="chg"){var sv=null;try{sv=localStorage.getItem(PINKEY)}catch(e){}if(hashPin(p)===sv){lock={mode:"set1",pin:"",err:""}}else{lock.pin="";lock.err="Wrong passcode. Try again."}}
 else{var saved=null;try{saved=localStorage.getItem(PINKEY)}catch(e){}if(hashPin(p)===saved){lock=null}else{lock.pin="";lock.err="Wrong passcode. Try again."}}
 renderLock();render()}
-function doReset(){try{localStorage.removeItem(KEY);localStorage.removeItem(PINKEY)}catch(e){}S=load();lock=null;view="home";sheet=null;renderLock();render()}
+function doReset(){try{localStorage.removeItem(KEY);localStorage.removeItem(PINKEY)}catch(e){}S=load();lock=null;view="services";sheet=null;renderLock();render()}
 function tile(ic,label,attrs){return '<button class="tile" '+attrs+'><span class="ic">'+ic+'</span>'+label+'</button>'}
 function home(){var l=S.tx[0];
 return '<header><div class="logo"><i>C</i>Chippers Cash</div><span><button class="av" data-locknow="1" aria-label="Lock app" style="background:var(--line);color:var(--ink);margin-right:8px">🔒</button><button class="av" aria-label="Profile: Chika Anselem Odoabuchi">CA</button></span></header>'+
