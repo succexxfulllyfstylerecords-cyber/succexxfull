@@ -66,6 +66,7 @@ nav button[aria-current="true"]{color:var(--ink);background:var(--line)}
 .card .nm{display:block;max-width:72%;font-weight:700;font-size:13px;letter-spacing:.03em;margin-bottom:12px}
 .panel{max-height:94%;overflow-y:auto}
 .holder{min-height:22px;margin:-2px 0 8px;font-size:14px;color:var(--muted)}.holder b{color:var(--ink);letter-spacing:.02em}
+.pill{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--line);font-size:12px;font-weight:700;vertical-align:1px}
 .panel select,.panel input{width:100%;margin:0 0 10px;padding:13px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:500 16px "DM Sans",sans-serif}
 </style>
 </head>
@@ -116,7 +117,7 @@ function load(){try{var r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}ca
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function $(n){return "₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.className="on";setTimeout(function(){t.className=""},1800)}
-function rows(list){return list.map(function(x){return '<div class="row"><div class="dot">'+x.n[0]+'</div><div class="t"><b>'+x.n+'</b><span>'+x.d+' · '+x.t+'</span></div><div class="amt '+(x.a>0?"pos":"neg")+'">'+(x.a>0?"+":"−")+$(Math.abs(x.a))+'</div></div>'}).join("")}
+function rows(list){return list.map(function(x){return '<div class="row"><div class="dot">'+x.n[0]+'</div><div class="t"><b>'+x.n+'</b><span>'+x.d+' · '+x.t+'</span>'+(x.st?'<span class="pill">'+x.st+'</span>':'')+'</div><div class="amt '+(x.a>0?"pos":"neg")+'">'+(x.a>0?"+":"−")+$(Math.abs(x.a))+'</div></div>'}).join("")}
 function home(){
 return '<header><div class="logo"><i>S</i>Succexxfull</div><button class="av" aria-label="Profile: Chika Anselem Odoabuchi">CA</button></header>'+
 '<section class="card"><span class="nm">CHIKA ANSELEM ODOABUCHI</span><small>Succexxfull balance</small><div class="big">'+$(S.bal)+'</div><p>Send to any Nigerian bank or fintech</p></section>'+
@@ -145,7 +146,7 @@ sheet.amt=a}
 function go(){var s=sheet,v=parseFloat(s.amt);if(s.type==="bank"){if(!s.bank){s.err="Choose a bank or fintech.";return}if(!/^\d{10}$/.test(s.acct||"")){s.err="Enter a 10-digit account number.";return}if(!s.holder){s.err=s.fail||"Wait for the account name to appear.";return}}
 if(!(v>0)){s.err="Enter an amount first.";return}
 if(s.type!=="add"&&s.type!=="bank"&&!s.who){s.err="Choose who this is for.";return}
-if(s.type==="bank"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;S.tx.unshift({n:s.holder,d:s.bank+" ••••"+s.acct.slice(-4),a:-v,t:"Today"});toast("Sent "+$(v)+" to "+s.holder)}else if(s.type==="send"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;S.tx.unshift({n:s.who,d:"Sent",a:-v,t:"Today"});toast("Sent "+$(v)+" to "+s.who)}
+if(s.type==="bank"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;S.tx.unshift({n:s.holder,d:s.bank+" ••••"+s.acct.slice(-4),a:-v,t:"Today",st:"Pending"});toast("Transfer pending — "+$(v)+" to "+s.holder)}else if(s.type==="send"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;S.tx.unshift({n:s.who,d:"Sent",a:-v,t:"Today"});toast("Sent "+$(v)+" to "+s.who)}
 else if(s.type==="request"){S.tx.unshift({n:s.who,d:"Requested",a:0.0001,t:"Today"});S.tx[0].a=v;S.tx[0].d="Request paid";toast("Requested "+$(v)+" from "+s.who)}
 else{S.bal+=v;S.tx.unshift({n:"Bank",d:"Added money",a:v,t:"Today"});toast("Added "+$(v))}
 if(s.type==="request"){S.tx.shift()}
