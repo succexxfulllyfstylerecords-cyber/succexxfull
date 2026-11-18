@@ -192,7 +192,8 @@ var D=[["Landlord","Rent payment",120000],["AutoHub Motors","Car servicing",8000
 for(var i=D.length-1;i>=0;i--)o.tx.unshift({n:D[i][0],d:D[i][1],a:-D[i][2],t:"Today"});o.bal-=300000;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 if(!o.mig3){o.mig3=1;var X=[["Bolt","Ride",-5400,"12 Nov"],["Jumia","Online order",-38900,"12 Nov"],["Chicken Republic","Food",-8750,"11 Nov"],["Payroll","Salary — October",850000,"10 Nov"],["POS Purchase","Supermarket",-26750,"10 Nov"],["Spotify","Subscription",-1900,"9 Nov"],["First Bank","Transfer from ••••5510",120000,"9 Nov"],["School Fees","Term payment",-210000,"8 Nov"],["Interest","SafeBox interest",6420,"8 Nov"],["Airtel","Data bundle",-3500,"7 Nov"]];
 X.forEach(function(x){o.tx.push({n:x[0],d:x[1],a:x[2],t:x[3]})});try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
-return o}}catch(e){}var c=JSON.parse(JSON.stringify(def));c.prof=defProf();c.mig2=1;c.mig3=1;return c}
+if(!o.mig4){o.mig4=1;o.tx.forEach(function(x){if(x.st==="Pending")x.st="Successful"});try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+return o}}catch(e){}var c=JSON.parse(JSON.stringify(def));c.prof=defProf();c.mig2=1;c.mig3=1;c.mig4=1;return c}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function $(n){return "₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.className="on";setTimeout(function(){t.className=""},1800)}
@@ -298,7 +299,7 @@ save();sheet=s.doneTx?{type:"receipt",tx:s.doneTx}:null}
 function confirmTransfer(){var p=sheet.pend;sheet={type:"processing",stage:2,pend:p};render();
 setTimeout(function(){if(!sheet||sheet.type!=="processing"||sheet.stage!==2||sheet.pend!==p)return;
 if(p.amt>S.bal){sheet=null;render();toast("Insufficient balance");return}
-S.bal-=p.amt;var tx={n:p.n,d:p.bank+" ••••"+p.acct.slice(-4),a:-p.amt,t:"Today",st:"Pending",ref:"SXF"+Date.now().toString().slice(-10),ts:Date.now(),bank:p.bank,acct:p.acct};S.tx.unshift(tx);save();sheet={type:"receipt",tx:tx};render()},1600)}
+S.bal-=p.amt;var tx={n:p.n,d:p.bank+" ••••"+p.acct.slice(-4),a:-p.amt,t:"Today",st:"Successful",ref:"SXF"+Date.now().toString().slice(-10),ts:Date.now(),bank:p.bank,acct:p.acct};S.tx.unshift(tx);save();sheet={type:"receipt",tx:tx};render()},1600)}
 var appEl=document.getElementById("app");
 appEl.addEventListener("change",function(e){if(e.target.id==="bk"&&sheet){sheet.bank=e.target.value;resolve()}});
 appEl.addEventListener("input",function(e){if(e.target.id==="ac"&&sheet){e.target.value=e.target.value.replace(/\D/g,"");sheet.acct=e.target.value;resolve()}if(e.target.id==="rn"&&sheet){sheet.holder=e.target.value.trim()}if(e.target.id==="ph"&&sheet){sheet.ph=e.target.value}});
