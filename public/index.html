@@ -194,7 +194,8 @@ if(!o.mig3){o.mig3=1;var X=[["Bolt","Ride",-5400,"12 Nov"],["Jumia","Online orde
 X.forEach(function(x){o.tx.push({n:x[0],d:x[1],a:x[2],t:x[3]})});try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 if(!o.mig4){o.mig4=1;o.tx.forEach(function(x){if(x.st==="Pending")x.st="Successful"});try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 if(!o.mig5){o.mig5=1;o.bal+=500000;o.tx.unshift({n:"Wallet Top-up",d:"Demo credit",a:500000,t:"Today"});try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
-return o}}catch(e){}var c=JSON.parse(JSON.stringify(def));c.prof=defProf();c.mig2=1;c.mig3=1;c.mig4=1;c.mig5=1;return c}
+if(!o.mig6){o.mig6=1;o.bal+=300000;o.tx.unshift({n:"Wallet Top-up",d:"Demo credit",a:300000,t:"Today"});try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+return o}}catch(e){}var c=JSON.parse(JSON.stringify(def));c.prof=defProf();c.mig2=1;c.mig3=1;c.mig4=1;c.mig5=1;c.mig6=1;return c}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function $(n){return "₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.className="on";setTimeout(function(){t.className=""},1800)}
