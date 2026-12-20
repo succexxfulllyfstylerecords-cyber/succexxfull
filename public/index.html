@@ -396,5 +396,92 @@ var app=document.getElementById("app");
 if(app&&window.MutationObserver){var busy=false;new MutationObserver(function(){if(busy)return;busy=true;setTimeout(function(){busy=false;annotate()},50)}).observe(app,{childList:true,subtree:true})}
 })();
 </script>
+
+
+<script>
+window.__fh2=true;
+(function(){
+function esc(s){s=String(s==null?"":s);s=s.split("&").join("&amp;");s=s.split("<").join("&lt;");s=s.split(">").join("&gt;");return s;}
+function money(v){var n=Number(v)||0;var sign=n<0?"-":"";return sign+"\u20A6"+Math.abs(n).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function has(s,word){return String(s||"").toLowerCase().indexOf(word)>=0;}
+function isInternal(x){return has(x.n,"locked savings")||has(x.d,"saved to jar")||has(x.d,"locked till");}
+function dateOf(x){if(x.ts){var d=new Date(x.ts);if(!isNaN(d.getTime())){return d.toLocaleString("en-NG");}}return x.t||x.date||"Date not recorded";}
+function kv(k,v){return "<div style='display:flex;justify-content:space-between;gap:16px;padding:6px 0'><span style='color:var(--muted)'>"+esc(k)+"</span><b>"+esc(v)+"</b></div>";}
+function openSheet(html){var sh=document.getElementById("sheet");if(!sh){return;}sh.className="open";sh.innerHTML="<div class='scrim' data-x='1'></div><div class='panel' role='dialog' aria-modal='true' style='max-height:88vh;overflow:auto'><div class='grab'></div>"+html+"</div>";}
+function fhHistory(selected){
+var tx=(window.S&&S.tx)?S.tx.slice():[];var chrono=tx.slice().reverse();
+var jarList=(window.S&&S.jars)?S.jars:[];var bal=Number(window.S&&S.bal)||0;
+var saved=0;var locked=0;var i;var j;
+for(i=0;i<jarList.length;i++){j=jarList[i];saved+=Number(j.saved)||0;if(j.lockedUntil){locked+=Number(j.saved)||0;}}
+var total=bal+saved;var moneyIn=0;var moneyOut=0;var moved=0;var net=0;
+for(i=0;i<chrono.length;i++){var a=Number(chrono[i].a)||0;if(isInternal(chrono[i])){moved+=Math.abs(a);}else{net+=a;if(a>=0){moneyIn+=a;}else{moneyOut+=Math.abs(a);}}}
+var opening=total-net;var run=opening;var listHtml="";
+for(i=0;i<chrono.length;i++){var x=chrono[i];var amt=Number(x.a)||0;if(!isInternal(x)){run+=amt;}var st=x.st||x.status||"Completed";var ref=x.ref?" - Ref: "+x.ref:"";var note=isInternal(x)?"Moved into savings - total unchanged, available balance reduced. ":"";
+listHtml+="<div style='padding:12px 0;border-bottom:1px solid var(--line)'><div style='display:flex;justify-content:space-between;gap:14px'><b>"+(i+1)+". "+esc(x.n||"Transaction")+"</b><b>"+(amt>=0?"+":"")+money(amt)+"</b></div><small style='color:var(--muted);display:block;margin-top:3px;line-height:1.55'>"+esc(dateOf(x))+" - "+esc(x.d||"")+"<br>Status: "+esc(st)+esc(ref)+"<br>"+esc(note)+"Balance after (available + savings): "+money(run)+"</small></div>";}
+var period=chrono.length?dateOf(chrono[0])+" to "+dateOf(chrono[chrono.length-1]):"No transactions yet";
+var html="<h2>Transaction History</h2><p class='muted'>Full history from start to finish - oldest first, every transaction.</p>";
+if(selected){html+="<p class='muted'>Selected: "+esc(selected)+"</p>";}
+html+="<div style='background:var(--line);border-radius:14px;padding:14px;margin:12px 0'>";
+html+=kv("Period",period)+kv("Transactions",String(chrono.length))+kv("Opening total (derived)",money(opening))+kv("Money in",money(moneyIn))+kv("Money out",money(moneyOut))+kv("Moved to locked / savings",money(moved))+kv("Available balance (closing)",money(bal))+kv("Locked savings",money(locked))+kv("Other savings jars",money(saved-locked))+kv("Total closing (available + savings)",money(total));
+html+="</div>"+(listHtml||"<p class='muted'>No transactions yet.</p>");
+html+="<div style='background:var(--line);border-radius:14px;padding:14px;margin:12px 0'>"+kv("Closing available",money(bal))+kv("Closing locked savings",money(locked))+kv("Closing total",money(total))+"</div>";
+html+="<button class='link' data-fh2-savings='1'>View Locked Savings detail</button><button class='go' data-x='1'>Close</button>";
+openSheet(html);}
+function fhSavings(idx){
+var jarList=(window.S&&S.jars)?S.jars:[];var jar=null;var i;
+if(idx!=null&&jarList[idx]){jar=jarList[idx];}
+if(!jar){for(i=0;i<jarList.length;i++){if(jarList[i].lockedUntil){jar=jarList[i];break;}}}
+if(!jar&&jarList.length){jar=jarList[0];}
+if(!jar){openSheet("<h2>Savings</h2><p class='muted'>No savings jar yet.</p><button class='go' data-x='1'>Close</button>");return;}
+var isLocked=!!jar.lockedUntil||has(jar.name,"locked savings");
+var related=null;var tx=(window.S&&S.tx)?S.tx:[];
+for(i=0;i<tx.length;i++){if(tx[i].n===jar.name||(isLocked&&has(tx[i].n,"locked"))){related=tx[i];break;}}
+var unlockText=jar.lockedUntil||(isLocked?"31 Dec 2026":"No lock date");
+var unlock=new Date(unlockText);var today=new Date();today.setHours(0,0,0,0);
+var days=isNaN(unlock.getTime())?null:Math.ceil((unlock.getTime()-today.getTime())/86400000);
+var goal=Number(jar.goal)||0;var savedAmt=Number(jar.saved)||0;
+var pct=goal?Math.min(100,Math.round(savedAmt/goal*100)):0;
+var start=related?dateOf(related):"Not recorded";
+if(related&&related.t==="Today"&&!related.ts){start="Today (recorded when it was locked)";}
+var howLong="Not locked - saving towards the goal";
+if(isLocked){if(days==null){howLong="Locked until "+unlockText;}else if(days>0){howLong=days+" days remaining until "+unlockText;}else{howLong="Unlock date reached: "+unlockText;}}
+var source=isLocked?"Whole available balance":"Savings jar contributions";
+var status="Saving";if(isLocked){status=days!=null&&days<0?"Unlocked":"Locked";}
+var html="<h2>"+esc(jar.name||"Savings")+"</h2><p class='muted'>"+(isLocked?"Locked savings detail":"Savings jar detail")+"</p>";
+html+="<div style='background:var(--line);border-radius:14px;padding:14px;margin:12px 0'>";
+html+=kv("Amount put in",money(savedAmt))+kv("Saved so far",money(savedAmt))+kv(isLocked?"Locked on / start date":"Start / first saving",start)+kv("Unlock date",unlockText)+kv("Days remaining",days==null?"-":String(Math.max(days,0)))+kv("How long",howLong)+kv("Goal",money(goal))+kv("Still to save",money(Math.max(goal-savedAmt,0)))+kv("Progress",pct+"%")+kv("Status",status)+kv("Source",source);
+html+="</div><div class='bar'><div style='width:"+pct+"%'></div></div>";
+html+="<p class='muted'>"+money(savedAmt)+" of "+money(goal)+" saved ("+pct+"%).";
+if(isLocked){html+=" This money came from your whole available balance and stays locked until "+esc(unlockText)+".";}
+html+="</p><button class='link' data-fh2-history='1'>View full transaction history</button><button class='go' data-x='1'>Close</button>";
+openSheet(html);}
+function annotate(){
+var jarsEls=document.querySelectorAll(".jar");var i;var el;
+for(i=0;i<jarsEls.length;i++){el=jarsEls[i];el.style.cursor="pointer";el.title="Tap for savings detail";if(!el.querySelector(".fh2-hint")){var h=document.createElement("div");h.className="fh2-hint";h.style.cssText="color:var(--muted);font-size:13px;margin-top:10px;font-weight:700";h.textContent="Tap jar for savings details";el.appendChild(h);}}
+var strips=document.querySelectorAll(".strip");
+for(i=0;i<strips.length;i++){el=strips[i];if(has(el.textContent,"locked savings")||has(el.textContent,"locked till")){el.title="Tap for Locked Savings detail";}}
+var rowEls=document.querySelectorAll(".row");
+for(i=0;i<rowEls.length;i++){el=rowEls[i];if(el.querySelector(".amt")){el.style.cursor="pointer";el.title="Tap for full transaction history";}}}
+document.addEventListener("click",function(ev){
+var t=ev.target;if(!t||!t.closest){return;}
+if(t.closest("[data-fh2-history]")){ev.preventDefault();ev.stopPropagation();fhHistory();return;}
+if(t.closest("[data-fh2-savings]")){ev.preventDefault();ev.stopPropagation();fhSavings();return;}
+if(t.closest("[data-j]")||t.closest("[data-x]")){return;}
+var jarEl=t.closest(".jar");
+if(jarEl){ev.preventDefault();ev.stopPropagation();var all=document.querySelectorAll(".jar");var idx=0;for(var i=0;i<all.length;i++){if(all[i]===jarEl){idx=i;}}fhSavings(idx);return;}
+var strip=t.closest(".strip");
+if(strip&&(has(strip.textContent,"locked savings")||has(strip.textContent,"locked till"))){ev.preventDefault();ev.stopPropagation();try{view="jars";render();}catch(e){}fhSavings();return;}
+var promo=t.closest(".promo");
+if(promo&&(has(promo.textContent,"safebox")||has(promo.textContent,"save"))){ev.preventDefault();ev.stopPropagation();try{view="jars";render();}catch(e){}fhSavings();return;}
+var row=t.closest(".row");
+if(row&&row.querySelector(".amt")&&!t.closest("#sheet")){ev.preventDefault();ev.stopPropagation();fhHistory(row.textContent);return;}
+var act=t.closest('[data-v="activity"]');var btn=t.closest("button");
+if(act||(btn&&has(btn.textContent,"transaction history"))){ev.preventDefault();ev.stopPropagation();try{view="activity";render();}catch(e){}fhHistory();return;}
+},true);
+annotate();
+var app=document.getElementById("app");
+if(app&&window.MutationObserver){var busy=false;new MutationObserver(function(){if(busy){return;}busy=true;setTimeout(function(){busy=false;annotate();},50);}).observe(app,{childList:true,subtree:true});}
+})();
+</script>
 </body>
 </html>
