@@ -209,6 +209,7 @@ if(!o.mig6){o.mig6=1;o.bal+=300000;o.tx.unshift({n:"Wallet Top-up",d:"Demo credi
 if(!o.mig7){o.mig7=1;if(o.bal>0){var amt=o.bal;o.bal=0;o.jars.unshift({name:"Locked Savings",goal:amt,saved:amt,lockedFrom:"6 Nov 2026",lockedUntil:"31 Dec 2026"});o.tx.unshift({n:"Locked Savings",d:"Locked till 31 Dec 2026",a:-amt,t:"Today"})}try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}if(!o.mig8){o.mig8=1;o.jars=o.jars||[];o.tx=o.tx||[];var prior=(+o.bal||0)+o.jars.reduce(function(s,j){return s+(+j.saved||0)},0);var diff=Math.round((15000000-prior)*100)/100;var lj=null;for(var i=0;i<o.jars.length;i++){if(o.jars[i].lockedUntil||/locked/i.test(o.jars[i].name||"")){lj=o.jars[i];break}}if(lj){lj.name="Locked Savings";lj.goal=15000000;lj.saved=15000000;lj.lockedFrom="6 Nov 2026";lj.lockedUntil="31 Dec 2026"}else{lj={name:"Locked Savings",goal:15000000,saved:15000000,lockedFrom:"6 Nov 2026",lockedUntil:"31 Dec 2026"};o.jars.unshift(lj)}o.jars.forEach(function(j){if(j!==lj)j.saved=0});o.bal=0;if(diff)o.tx.unshift({n:diff>0?"Wallet Top-up":"Balance Adjustment",d:"Balance adjustment",a:diff,t:"Today"});try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}if(!o.mig9){o.mig9=1;(o.jars||[]).forEach(function(j){if(j.lockedUntil||/locked/i.test(j.name||"")){j.lockedFrom="6 Nov 2026";j.lockedUntil="31 Dec 2026"}});try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}if(!o.mig10){o.mig10=1;o.bal=13000000;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}return o}}catch(e){}var c=JSON.parse(JSON.stringify(def));c.prof=defProf();c.mig2=1;c.mig3=1;c.mig4=1;c.mig5=1;c.mig6=1;c.mig7=1;c.mig8=1;c.mig9=1;c.mig10=1;if(false&&c.bal>0){var amt=c.bal;c.bal=0;c.jars.unshift({name:"Locked Savings",goal:amt,saved:amt,lockedFrom:"6 Nov 2026",lockedUntil:"31 Dec 2026"});c.tx.unshift({n:"Locked Savings",d:"Locked till 31 Dec 2026",a:-amt,t:"Today"})}return c}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function $(n){return "₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function emailAlert(type,amount,detail){fetch("/api/alert",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:type,amount:amount,balance:S.bal,detail:detail,ref:"SXF"+Date.now().toString().slice(-10)})}).catch(function(){})}
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.className="on";setTimeout(function(){t.className=""},1800)}
 function rows(list){return list.map(function(x,i){return '<div class="row"'+(x.ref?' data-rx="'+i+'" role="button"':'')+'><div class="dot">'+x.n[0]+'</div><div class="t"><b>'+x.n+'</b><span>'+x.d+' · '+x.t+'</span>'+(x.st?'<span class="pill">'+x.st+'</span>':'')+'</div><div class="amt '+(x.a>0?"pos":"neg")+'">'+(x.a>0?"+":"−")+$(Math.abs(x.a))+'</div></div>'}).join("")}
 var PINKEY=KEY+"-pin";
@@ -303,16 +304,16 @@ if(s.type==="svc"&&!(s.ph||"").trim()){s.err="Enter the "+(s.phLabel||"phone num
 if(!(v>0)){s.err="Enter an amount first.";return}
 if((s.type==="send"||s.type==="request")&&!s.who){s.err="Choose who this is for.";return}
 if(s.type==="bank"){if(v>S.bal){s.err="That’s more than your balance.";return}var pend={n:s.holder,bank:s.bank,acct:s.acct,amt:v};sheet={type:"processing",stage:1,pend:pend};render();setTimeout(function(){if(sheet&&sheet.type==="processing"&&sheet.stage===1&&sheet.pend===pend){sheet={type:"confirm",pend:pend};render()}},1400);return}
-else if(s.type==="send"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;S.tx.unshift({n:s.who,d:"Sent",a:-v,t:"Today"});toast("Sent "+$(v)+" to "+s.who)}
+else if(s.type==="send"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;S.tx.unshift({n:s.who,d:"Sent",a:-v,t:"Today"});emailAlert("debit",v,"Sent to "+s.who);toast("Sent "+$(v)+" to "+s.who)}
 else if(s.type==="request"){S.tx.unshift({n:s.who,d:"Request paid",a:v,t:"Today"});toast("Requested "+$(v)+" from "+s.who)}
-else if(s.type==="add"){S.bal+=v;S.tx.unshift({n:"Bank",d:"Added money",a:v,t:"Today"});toast("Added "+$(v))}
-else if(s.type==="loan"){S.bal+=v;S.tx.unshift({n:"Loan",d:"Loan received",a:v,t:"Today"});toast("Loan of "+$(v)+" added to your balance")}
-else if(s.type==="svc"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;S.tx.unshift({n:s.svc,d:s.ph,a:-v,t:"Today"});toast(s.svc+" successful — "+$(v))}
+else if(s.type==="add"){S.bal+=v;S.tx.unshift({n:"Bank",d:"Added money",a:v,t:"Today"});emailAlert("credit",v,"Added money");toast("Added "+$(v))}
+else if(s.type==="loan"){S.bal+=v;S.tx.unshift({n:"Loan",d:"Loan received",a:v,t:"Today"});emailAlert("credit",v,"Loan received");toast("Loan of "+$(v)+" added to your balance")}
+else if(s.type==="svc"){if(v>S.bal){s.err="That’s more than your balance.";return}S.bal-=v;S.tx.unshift({n:s.svc,d:s.ph,a:-v,t:"Today"});emailAlert("debit",v,s.svc+" "+s.ph);toast(s.svc+" successful — "+$(v))}
 save();sheet=s.doneTx?{type:"receipt",tx:s.doneTx}:null}
 function confirmTransfer(){var pinEl=document.getElementById("cfpin");var pin=pinEl?pinEl.value:"";var saved=null;try{saved=localStorage.getItem(PINKEY)}catch(e){}if(!/^\d{4}$/.test(pin)||hashPin(pin)!==saved){sheet.err="Enter correct passcode to confirm transfer.";render();return}var p=sheet.pend;sheet={type:"processing",stage:2,pend:p};render();
 setTimeout(function(){if(!sheet||sheet.type!=="processing"||sheet.stage!==2||sheet.pend!==p)return;
 if(p.amt>S.bal){sheet=null;render();toast("Insufficient balance");return}
-S.bal-=p.amt;var tx={n:p.n,d:p.bank+" ••••"+p.acct.slice(-4),a:-p.amt,t:"Today",st:"Successful",ref:"SXF"+Date.now().toString().slice(-10),ts:Date.now(),bank:p.bank,acct:p.acct};S.tx.unshift(tx);save();sheet={type:"receipt",tx:tx};render()},1600)}
+S.bal-=p.amt;var tx={n:p.n,d:p.bank+" ••••"+p.acct.slice(-4),a:-p.amt,t:"Today",st:"Successful",ref:"SXF"+Date.now().toString().slice(-10),ts:Date.now(),bank:p.bank,acct:p.acct};S.tx.unshift(tx);save();emailAlert("debit",p.amt,"Transfer to "+p.n+" "+p.bank+" ••••"+p.acct.slice(-4));sheet={type:"receipt",tx:tx};render()},1600)}
 var appEl=document.getElementById("app");
 appEl.addEventListener("change",function(e){if(e.target.id==="bk"&&sheet){sheet.bank=e.target.value;resolve()}});
 appEl.addEventListener("input",function(e){if(e.target.id==="ac"&&sheet){e.target.value=e.target.value.replace(/\D/g,"");sheet.acct=e.target.value;resolve()}if(e.target.id==="rn"&&sheet){sheet.holder=e.target.value.trim()}if(e.target.id==="ph"&&sheet){sheet.ph=e.target.value}});
@@ -334,7 +335,7 @@ if(d.more){toast("More services coming soon");return}
 if(d.v){view=d.v}
 else if(d.s){sheet={type:d.s,amt:"",who:""}}
 else if(d.svc){var df=svcDefs[d.svc]||{ph:"Phone number"};sheet={type:"svc",svc:d.svc,amt:"",ph:"",phLabel:df.ph}}
-else if(d.j!==undefined){var j=S.jars[d.j];if(S.bal<5000){toast("Not enough balance");return}S.bal-=5000;j.saved=Math.min(j.goal,j.saved+5000);S.tx.unshift({n:j.name,d:"Saved to jar",a:-5000,t:"Today"});save();toast("Saved ₦5,000 to "+j.name)}
+else if(d.j!==undefined){var j=S.jars[d.j];if(S.bal<5000){toast("Not enough balance");return}S.bal-=5000;j.saved=Math.min(j.goal,j.saved+5000);S.tx.unshift({n:j.name,d:"Saved to jar",a:-5000,t:"Today"});save();emailAlert("debit",5000,"Saved to "+j.name);toast("Saved ₦5,000 to "+j.name)}
 else if(d.p){sheet.who=d.p;sheet.err=""}
 else if(d.k){key(d.k)}
 else if(d.go){go()}
