@@ -19,14 +19,13 @@ const send = (res, status, obj) => {
 let banks = null, banksAt = 0;
 async function getBanks() {
   if (banks && Date.now() - banksAt < 24 * 3600 * 1000) return banks;
-  const list = [];
-  for (let page = 1; page <= 10; page++) {
-    const r = await ps(`/bank?country=nigeria&perPage=100&page=${page}`);
-    const data = r.body.data || [];
-    list.push(...data);
-    if (data.length < 100) break;
-  }
-  banks = list.filter((b) => b.active && !b.is_deleted).map((b) => ({ name: b.name, code: b.code }));
+  const r = await ps(`/bank?country=nigeria`);
+  const seen = new Set();
+  banks = (r.body.data || []).filter((b) => b.active && !b.is_deleted).map((b) => ({ name: b.name, code: b.code })).filter((b) => {
+    const k = b.name + "|" + b.code;
+    if (seen.has(k)) return false;
+    seen.add(k); return true;
+  });
   banksAt = Date.now();
   return banks;
 }
@@ -43,7 +42,7 @@ http.createServer(async (req, res) => {
         return send(res, 400, { error: "Enter a valid 10-digit account number and bank." });
       const r = await ps(`/bank/resolve?account_number=${acct}&bank_code=${code}`);
       if (r.body.status && r.body.data) return send(res, 200, { account_name: r.body.data.account_name });
-      return send(res, 404, { error: "Account not found. Check the number and bank." });
+      return send(res, 404, { error: (r.body && r.body.message) || "Account not found. Check the number and bank." });
     }
 
     if (u.pathname === "/" || u.pathname === "/index.html") {
