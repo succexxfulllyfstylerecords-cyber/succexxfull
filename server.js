@@ -35,6 +35,23 @@ http.createServer(async (req, res) => {
   try {
     if (u.pathname === "/api/banks") return send(res, 200, await getBanks());
 
+    if (u.pathname === "/api/alert" && req.method === "POST") {
+      let raw = ""; req.on("data", (c) => raw += c); req.on("end", async () => {
+        try {
+          const a = JSON.parse(raw || "{}");
+          const type = a.type === "credit" ? "Credit" : "Debit";
+          const amt = Number(a.amount || 0), bal = Number(a.balance || 0);
+          const fmt = (n) => "₦" + n.toLocaleString("en-NG", {minimumFractionDigits:2, maximumFractionDigits:2});
+          const to = process.env.ALERT_EMAIL || "succexxfulliving@gmail.com";
+          const from = process.env.ALERT_FROM || "Succexxfull <onboarding@resend.dev>";
+          if (!process.env.RESEND_API_KEY) return send(res, 503, { error: "Email alerts not configured" });
+          const r = await fetch("https://api.resend.com/emails", {method:"POST",headers:{Authorization:"Bearer "+process.env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from,to:[to],subject:type+" Alert: "+fmt(amt),text:type+" alert\nAmount: "+fmt(amt)+"\nDetail: "+String(a.detail||"")+"\nAvailable balance: "+fmt(bal)+"\nReference: "+String(a.ref||"")+"\nTime: "+new Date().toLocaleString("en-NG",{timeZone:"Africa/Lagos"})})});
+          const body = await r.json().catch(() => ({}));
+          return send(res, r.ok ? 200 : 502, r.ok ? {ok:true,id:body.id} : {error:"Email provider failed"});
+        } catch (e) { return send(res, 500, {error:"Alert failed"}); }
+      }); return;
+    }
+
     if (u.pathname === "/api/resolve") {
       const acct = u.searchParams.get("account_number") || "";
       const code = u.searchParams.get("bank_code") || "";
